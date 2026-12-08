@@ -29,6 +29,8 @@ jobs:
 
       - name: Run checks
         run: pnpm check
+        env:
+          STORYBLOK_PUBLIC_ACCESS_TOKEN: ${{ secrets.STORYBLOK_PUBLIC_ACCESS_TOKEN }}
 
       - name: Run production audit
         run: pnpm run audit
