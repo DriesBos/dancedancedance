@@ -1,12 +1,28 @@
-// Netlify sets CONTEXT at build time: the social studio (/dev/social) is
-// built into deploy previews and branch deploys, never into production.
-const socialStudio =
-  process.env.CONTEXT === 'deploy-preview' || process.env.CONTEXT === 'branch-deploy' ? '1' : '';
+// Preview builds are deploy previews (PRs) and the develop branch deploy, both
+// built by .github/workflows/netlify-deploy.yml. Netlify sets CONTEXT; the
+// workflow also sets SITE_PREVIEW=1 so this never depends on the CLI alone. A
+// production build is never a preview, whatever else is set.
+const isPreviewBuild =
+  process.env.CONTEXT !== 'production' &&
+  (process.env.CONTEXT === 'deploy-preview' ||
+    process.env.CONTEXT === 'branch-deploy' ||
+    process.env.SITE_PREVIEW === '1');
+
+// Draft Storyblok content on a preview build: only when the build also sets
+// STORYBLOK_USE_DRAFT=true (the develop job does). `next dev` reads that
+// variable directly, see src/lib/storyblok-version.ts.
+const previewDrafts = isPreviewBuild && process.env.STORYBLOK_USE_DRAFT === 'true';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   env: {
-    NEXT_PUBLIC_SOCIAL_STUDIO: socialStudio,
+    // Preview flags, inlined at build time. Read on the server (proxy.ts,
+    // robots.ts, storyblok-version.ts) and in the social studio. They hold no
+    // secrets: the preview password and token are runtime env vars.
+    NEXT_PUBLIC_SITE_PREVIEW: isPreviewBuild ? '1' : '',
+    NEXT_PUBLIC_SITE_PREVIEW_DRAFTS: previewDrafts ? '1' : '',
+    // The social studio (/dev/social) ships in preview builds only.
+    NEXT_PUBLIC_SOCIAL_STUDIO: isPreviewBuild ? '1' : '',
   },
   // The studio reads the post queue from the repo at request time.
   outputFileTracingIncludes: {
