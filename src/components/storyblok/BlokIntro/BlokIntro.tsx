@@ -44,7 +44,7 @@ const BlokIntro = ({ blok }: BlokIntroProps) => {
           </p>
         ) : null}
       </div>
-      <div className="column column-Icons">
+      <div className={`column column-Icons ${styles.icons}`}>
         <div className="icon cursorMagnetic">
           <IconArrow />
         </div>

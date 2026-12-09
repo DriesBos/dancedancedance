@@ -1,0 +1,15 @@
+// Blur placeholder behind the image; the image crossfades in once loaded.
+.blurImage
+  display: block
+  background-size: cover
+  background-position: center
+
+.blurImage :global(.imageItem)
+  opacity: 0
+  transition: opacity 250ms ease-out, filter var(--theme-transition)
+
+  &[data-loaded]
+    opacity: 1
+
+  @media (prefers-reduced-motion: reduce)
+    transition: filter var(--theme-transition)

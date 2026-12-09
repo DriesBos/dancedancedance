@@ -98,7 +98,7 @@ const BlokProject = ({
 
   return (
     <div
-      className={`blok blok-Project ${draft ? styles.projectDraft : ''}`}
+      className={`blok blok-Project ${styles.card} ${draft ? styles.projectDraft : ''}`}
       data-project-list-stack-item={stackTimelineItem ? true : undefined}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={onProjectLeave}
@@ -109,7 +109,7 @@ const BlokProject = ({
       {href && (
         <Link
           href={href}
-          className="projectCardLink cursorInteract"
+          className={`${styles.cardLink} cursorInteract`}
           aria-label={`View ${projectLabel}`}
           onFocus={prefetchProject}
         />
@@ -133,7 +133,7 @@ const BlokProject = ({
         </div>
       ) : null}
       <Row>
-        <GrainyGradient variant="blok" className="grainyInRow" />
+        <GrainyGradient variant="blok" className={styles.grainyInRow} />
         <div className="column column-Left">
           {displayYear && (
             <div className="column column-Year">

@@ -1,0 +1,192 @@
+// Body state: data-fullscreen, data-page, data-theme. These selectors reach
+// across components, so they stay global. A component that only needs its own
+// state override can use `:global(body[data-fullscreen='true']) .x` in its module.
+
+// LAYOUT
+body
+  main
+    & > .blok-Head
+      z-index: 3
+  // Thumbnail-mode project rows are borderless by default. The compact stack
+  // below opts them back into borders only while fullscreen is false, which
+  // prevents the entrance stagger from briefly painting the base list lines.
+  &[data-page='home']
+    @media (orientation: portrait) and (pointer: coarse)
+      .page-General > .blok-ProjectList:has(> .blok-Project[data-project-list-stack-item='true'])
+        border: 0
+        & > .blok-Project[data-project-list-stack-item='true']
+          border: 0
+  &[data-fullscreen="true"]
+    padding-left: 0
+    padding-right: 0
+    padding-bottom: 0
+    // iOS Safari tints its bottom bar from the canvas colour, i.e. the
+    // propagated body background, not from theme-color or rendered pixels.
+    // So the real body background has to become the blok colour too. It is
+    // hidden in-viewport behind ::before, and snaps together with the borders
+    // at the end of the expand. Leaving fullscreen uses the base .33s fade.
+    background: var(--theme-blok)
+    transition: padding-top var(--transition-layout), padding-bottom var(--transition-layout), color var(--theme-transition), background 0s linear var(--transition-layout-duration)
+    // Entering fullscreen: keep the borders through the layout expand and
+    // snap them off once it has finished (0s transition, delay = layout
+    // duration). Leaving fullscreen keeps the instant snap back: the base
+    // `transition` lists below carry no border entry, and transitions
+    // resolve from the incoming rule set.
+    $border-snap: border-color 0s linear var(--transition-layout-duration), border-width 0s linear var(--transition-layout-duration)
+    .blok
+      transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration), $border-snap
+    .page > .blok:first-child
+      transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration), $border-snap
+    // Header and first-blok top panels stay visible through the expand and
+    // disappear with the borders. Every other top panel was only hidden by
+    // the stack z-index (a fullscreen=false rule), so it snaps off at once.
+    .side_Top
+      transition: background var(--theme-transition), opacity 0s
+    .blok-Head .side_Top, .page > .blok:first-child > .side_Top
+      transition: background var(--theme-transition), opacity 0s linear var(--transition-layout-duration)
+    .blok-Footer
+      transition: margin-top var(--theme-transition), $border-snap
+    @media (max-width: 770px)
+      .page-Project .row > :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider)
+        transition: $border-snap
+    .page-Project, .page-General
+      & > div:nth-child(1)
+        border-top-color: transparent !important
+        padding-top: var(--blok-padding-firstTop)
+    .page
+      &-Project,
+      &-General
+        & > .blok
+          border-top-color: transparent
+          border-bottom-color: transparent
+          z-index: auto !important
+        // Keep the line between the filter and the first project item; it
+        // overlaps the filter's (transparent) bottom border and the first
+        // item's hover background butts against it.
+        & > .blok-ProjectList
+          border-top-color: currentColor
+    .page-Project
+      & > .blok:has(> .row > :where(.column-Image, .column-Video, .column-Slider)):has(+ .blok:has(> .row > :where(.column-Image, .column-Video, .column-Slider)))
+        & > .row > :where(.column-Image, .column-Video, .column-Slider)
+          padding-bottom: 0
+      & > .blok:has(> .row > :where(.column-Image, .column-Video, .column-Slider)) + .blok:has(> .row > :where(.column-Image, .column-Video, .column-Slider))
+        & > .row > :where(.column-Image, .column-Video, .column-Slider)
+          padding-top: 0
+    @media (max-width: 770px)
+      .page-Project .row[data-column-behaviour='stack']:has(> :where(.column-Image, .column-Video, .column-Slider):first-child):has(> :where(.column-Image, .column-Video, .column-Slider):nth-child(2))
+        & > :where(.column-Image, .column-Video, .column-Slider):first-child
+          padding-bottom: var(--spacing-side-image)
+    main
+      max-width: 100%
+      min-height: 100vh
+      min-height: 100lvh
+      & > .blok-Head
+        & > div
+          // Bottom border is drawn by `.blokHead::after` instead, so its
+          // opacity can be scrubbed by scroll (see BlokHeadBehavior).
+          border-top-color: transparent
+          border-bottom-color: transparent
+    .blok
+      border-left-width: 0
+      border-right-width: 0
+      // &-Head
+      //   background: var(--theme-blok)
+      &-Project
+        overflow: hidden
+      &-Footer
+        border-top-color: transparent
+        border-bottom-color: transparent
+        padding-top: var(--blok-padding-extraTop)
+        padding-bottom: env(safe-area-inset-bottom)
+  &[data-fullscreen="false"]
+    @media (orientation: landscape)
+      padding-bottom: calc(var(--blok-height) + env(safe-area-inset-bottom))
+    @media (orientation: portrait)
+      padding-bottom: calc(var(--spacing-side) + env(safe-area-inset-bottom))
+    @media (max-width: 770px)
+      .column-Icons_NextPrev .projectNumber
+        display: none
+      .page-Project .row[data-column-behaviour='none']:has(> :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider):first-child):has(> :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider):nth-child(2):last-child)
+        & > :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider):first-child
+          padding-right: 0
+        & > :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider):nth-child(2)
+          padding-left: 0
+          border-left: var(--border-width) solid currentColor
+      .page-Project .row[data-column-behaviour='stack']:has(> :where(.column-Image, .column-Video, .column-Slider):first-child):has(> :where(.column-Image, .column-Video, .column-Slider):nth-child(2):last-child)
+        & > :where(.column-Image, .column-Video, .column-Slider):nth-child(2)
+          border-top: var(--border-width) solid currentColor
+      .blok .row > :where(.column-Image, .column-Thumbnail, .column-Video, .column-Slider)
+        .column-Caption
+          padding: var(--spacing-base)
+          padding-top: 0
+    main
+      max-width: min(88vw, 1150px)
+      @media (max-width: 770px)
+        max-width: calc(100% - 2 * var(--spacing-side))
+      .page
+        position: relative
+        z-index: 2
+      .blok
+        // &-ProjectList
+        //   border-top-width: 0
+        &-Project
+          background: var(--theme-blok)
+        &-Footer
+          z-index: 1
+          margin-top: var(--blok-height)
+    &:is([data-page='home'], [data-page='about'], [data-page='projects'], [data-page='tools'])
+      // Not gated on the stack timeline: the panel is a static transform and
+      // fades in with its blok's own entrance. Gating it on the JS ready flag
+      // (set after hydration, ~700ms) made it pop in after the entrance ended.
+      .side_Top
+        opacity: 1
+      // Project item panels only belong to the portrait touch stack. Keep the
+      // general page panels visible without leaking these onto fine pointers.
+      .page-General > .blok-ProjectList > .blok-Project[data-project-list-stack-item='true'] > .side_Top
+        opacity: 0
+      @media (orientation: portrait) and (pointer: coarse)
+        .page-General > .blok-ProjectList
+          &:has(> .blok-Project[data-project-list-stack-item='true'])
+            background: transparent
+            border-top-width: 0
+            border-right-width: 0
+            border-left-width: 0
+            & > .grainyGradient
+              display: none
+            & > .side_Top
+              opacity: 0
+            & > .blok-Project[data-project-list-stack-item='true']
+              border: var(--border-width) solid currentColor
+            & > .blok-Project[data-project-list-stack-item='true'] + .blok-Project[data-project-list-stack-item='true']
+              margin-top: calc(0px - var(--border-width))
+          & > .blok-Project[data-project-list-stack-item='true'] > .side_Top
+            opacity: 1
+      main[data-stack-timeline-ready='true']
+        .blok-Footer
+          margin-top: 0
+        [data-stack-timeline='true']
+          --stack-lift: 0px
+          // Reverse order keeps every always-visible top panel behind the
+          // preceding blok until that blok lifts away from it.
+          z-index: var(--stack-z) !important
+          // GSAP writes `translate: none` inline after the page entry animation.
+          // Keep the stack's independent translate channel authoritative here.
+          translate: 0 var(--stack-lift) !important
+          transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition)
+          will-change: translate
+        [data-stack-timeline='true'] > .side_Top,
+        .blok-Footer > .side_Top
+          transition: background var(--theme-transition)
+  &[data-fullscreen='true'][data-page='home']
+    @media (orientation: portrait) and (pointer: coarse)
+      .page-General > .blok-ProjectList:has(> .blok-Project[data-project-list-stack-item='true'])
+        border: 0
+        transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition), perspective-origin var(--transition-layout-duration)
+        & > .blok-Project[data-project-list-stack-item='true']
+          border: 0
+          transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition), perspective-origin var(--transition-layout-duration)
+  &[data-theme='NIGHT']
+    @media (hover: hover)
+      :where(.blok-Project, .column-Image, a, button):hover .imageItem,
+      .imageItem:hover
+        filter: brightness(.78) contrast(1.04) saturate(.9)

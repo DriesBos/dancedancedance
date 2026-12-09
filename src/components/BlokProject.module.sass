@@ -46,3 +46,20 @@
   &:focus-visible
     outline: var(--border-width) solid currentColor
     outline-offset: 2px
+
+// Full-card link layered under the right column (z-index 3 in global/_blok.sass),
+// so the external link button stays clickable. `.card >` keeps the old global
+// specificity so it doesn't depend on stylesheet order.
+.card > .cardLink
+  position: absolute
+  inset: 0
+  z-index: 2
+  color: inherit
+  text-decoration: none
+  &:focus-visible
+    outline: var(--border-width) solid currentColor
+    outline-offset: calc(0px - var(--border-width))
+
+// Grain inside the row sits under the columns (z-index 1).
+.card .grainyInRow
+  z-index: 0

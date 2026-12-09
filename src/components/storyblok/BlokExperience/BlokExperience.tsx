@@ -40,7 +40,7 @@ interface BlokProps {
 const BlokExperience = ({ blok, stackIndex }: BlokProps) => {
   return (
     <div
-      className="blok blok-Exp blok-Animate"
+      className={`blok blok-Exp blok-Animate ${styles.blokExp}`}
       data-stack-item={stackIndex !== undefined ? true : undefined}
       style={{ zIndex: stackIndex }}
       {...storyblokEditable(blok)}

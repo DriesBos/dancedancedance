@@ -16,3 +16,16 @@
 .line
   margin: 0
   white-space: pre-wrap
+
+// Arrow in the bottom-right corner of the intro.
+.blokIntro .icons
+  position: absolute
+  right: 0
+  bottom: 0
+  :global(.icon)
+    padding: var(--spacing-base) var(--spacing-icons)
+    svg
+      transition: transform var(--transition-button)
+  @media (hover: hover)
+    :global(.icon):hover svg
+      transform: translateX(2px)
