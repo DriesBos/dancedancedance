@@ -11,6 +11,7 @@ import { transformStoryblokImageUrl } from '@/lib/storyblok-image';
 import { fetchPublishedStoryList } from '@/lib/storyblok-stories';
 import { addStoryblokImageBlurs } from '@/lib/storyblok-image-blur';
 import { getStoryblokTagsForSlug } from '@/lib/storyblok-cache';
+import { getStoryVersion } from '@/lib/storyblok-version';
 
 const HOME_TITLE = 'Dries Bos — Freelance Creative Developer and Web Designer';
 const HOME_DESCRIPTION =
@@ -70,14 +71,6 @@ const buildPageMetadata = ({
     images: [imageUrl],
   },
 });
-
-const getStoryVersion = (): 'draft' | 'published' => {
-  const useDraftInDev =
-    process.env.NODE_ENV === 'development' &&
-    process.env.STORYBLOK_USE_DRAFT === 'true';
-
-  return useDraftInDev ? 'draft' : 'published';
-};
 
 const getSlugPath = (slug?: string[]) =>
   slug && slug.length > 0 ? slug.join('/') : '';

@@ -26,11 +26,33 @@ const getTimeValue = (value?: string) => {
   return Number.isNaN(time) ? 0 : time;
 };
 
+// Sort by the first category, not the joined list: "branding, startup"
+// should sit with branding, not after every other "b" combination.
 const getCategoryValue = (categories?: string[]) =>
-  categories?.join(', ').toLocaleLowerCase() || '';
+  categories?.[0]?.toLocaleLowerCase() || '';
 
+const hasCategory = (project: ProjectData, category: string) =>
+  (project.category || []).some(
+    (item) => item.toLocaleLowerCase() === category.toLocaleLowerCase(),
+  );
+
+// Bring the filter back into view after a row's category reorders the list,
+// but only when it has scrolled out of view above.
+const scrollFilterIntoView = () => {
+  const filter = document.querySelector<HTMLElement>('.blok-Filter');
+  if (!filter || filter.getBoundingClientRect().top >= 0) return;
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+  filter.scrollIntoView({
+    behavior: reduceMotion ? 'auto' : 'smooth',
+    block: 'start',
+  });
+};
+
+// Only the year of the date, so "03" doesn't match every March project.
 const getSearchableText = (project: ProjectData) =>
-  `${project.title || ''} ${project.year || ''} ${(project.category || []).join(' ')}`.toLocaleLowerCase();
+  `${project.title || ''} ${project.year?.slice(0, 4) || ''} ${(project.category || []).join(' ')}`.toLocaleLowerCase();
 
 const canUseHoverThumbnails = () =>
   window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -44,6 +66,9 @@ export default function BlokProjectListClient({
   const [sortDirection, setSortDirection] =
     useState<ProjectSortDirection>('desc');
   const [searchValue, setSearchValue] = useState('');
+  const [pinnedCategory, setPinnedCategory] = useState<string | null>(null);
+  // Sort arrows stay hidden until the visitor first sorts the list.
+  const [hasSorted, setHasSorted] = useState(false);
   const [hoverEvent, setHoverEvent] = useState<ThumbnailWrapperEvent | null>(
     null,
   );
@@ -53,6 +78,15 @@ export default function BlokProjectListClient({
   const thumbnailEventIdRef = useRef(0);
 
   const handleSortChange = (field: ProjectSortField) => {
+    setHasSorted(true);
+    // A header click always leaves the pinned category view.
+    if (pinnedCategory) {
+      setPinnedCategory(null);
+      setSortField(field);
+      setSortDirection(field === 'year' ? 'desc' : 'asc');
+      return;
+    }
+
     if (sortField === field) {
       setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
       return;
@@ -61,6 +95,19 @@ export default function BlokProjectListClient({
     setSortField(field);
     setSortDirection(field === 'year' ? 'desc' : 'asc');
   };
+
+  // Clicking a row's category pins its projects to the top; clicking the
+  // same category again unpins it and keeps the type of work sort.
+  const handleCategoryClick = useCallback((category: string) => {
+    setPinnedCategory((current) =>
+      current?.toLocaleLowerCase() === category.toLocaleLowerCase()
+        ? null
+        : category,
+    );
+    setSortField('category');
+    setSortDirection('asc');
+    scrollFilterIntoView();
+  }, []);
 
   const visibleProjects = useMemo(() => {
     const normalizedSearch = searchValue.trim().toLocaleLowerCase();
@@ -71,6 +118,14 @@ export default function BlokProjectListClient({
       : projects;
 
     const sorted = [...filtered].sort((a, b) => {
+      if (pinnedCategory) {
+        const pinnedA = hasCategory(a, pinnedCategory);
+        const pinnedB = hasCategory(b, pinnedCategory);
+        if (pinnedA !== pinnedB) return pinnedA ? -1 : 1;
+        // Pinned projects run newest first.
+        if (pinnedA) return getTimeValue(b.year) - getTimeValue(a.year);
+      }
+
       let comparison = 0;
 
       if (sortField === 'year') {
@@ -85,13 +140,17 @@ export default function BlokProjectListClient({
           undefined,
           { sensitivity: 'base' },
         );
+        // Within one type of work, newest first in either direction.
+        if (comparison === 0) {
+          return getTimeValue(b.year) - getTimeValue(a.year);
+        }
       }
 
       return sortDirection === 'asc' ? comparison : -comparison;
     });
 
     return sorted;
-  }, [projects, searchValue, sortDirection, sortField]);
+  }, [pinnedCategory, projects, searchValue, sortDirection, sortField]);
   const isSearching = searchValue.trim().length > 0;
   const hasNoSearchResults = isSearching && visibleProjects.length === 0;
   const firstThumbnailIndex = visibleProjects.findIndex(
@@ -118,9 +177,12 @@ export default function BlokProjectListClient({
     <>
       <BlokFilter
         sortField={sortField}
+        sortDirection={sortDirection}
+        showSortIndicator={hasSorted}
         onSortChange={handleSortChange}
         searchValue={searchValue}
         onSearchChange={setSearchValue}
+        pinnedCategory={pinnedCategory}
       />
       <ThumbnailWrapper
         projects={visibleProjects}
@@ -144,11 +206,14 @@ export default function BlokProjectListClient({
               slug={item.slug}
               year={item.year}
               title={item.title}
+              draft={item.draft}
               category={item.category}
               thumbnail={item.thumbnail}
               thumbnailPriority={index === firstThumbnailIndex}
               stackTimelineItem
               external_link={item.external_link}
+              activeCategory={pinnedCategory}
+              onCategoryClick={handleCategoryClick}
               onProjectHover={() => showProjectThumbnail(item)}
               onProjectLeave={() => clearActiveProject(item.slug)}
             />

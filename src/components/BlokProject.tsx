@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect, useState } from 'react';
 import IconArrow from '@/components/Icons/IconArrow';
 import Row from './Row';
+import NewMarker from './NewMarker';
 import IconLinkOutside from './Icons/IconLinkOutside';
 import BlokSidePanels from './BlokSidePanels/BlokSidePanels';
 import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
@@ -27,9 +28,31 @@ interface Props {
   thumbnailPriority?: boolean;
   stackTimelineItem?: boolean;
   external_link?: { cached_url: string };
+  // Unpublished story, only shown in local draft mode.
+  draft?: boolean;
   onProjectHover?: () => void;
   onProjectLeave?: () => void;
+  // Makes each category a button that sorts the list by it.
+  onCategoryClick?: (category: string) => void;
+  activeCategory?: string | null;
 }
+
+// A project counts as new for one month after its "year" date. Checked after
+// mount: the list is cached for a long time, so "now" must be the visitor's.
+const useIsNewProject = (year?: string) => {
+  const [isNew, setIsNew] = useState(false);
+
+  useEffect(() => {
+    if (!year) return;
+    const date = new Date(`${year.slice(0, 10)}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return;
+    const oneMonthAgo = new Date();
+    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+    setIsNew(date > oneMonthAgo);
+  }, [year]);
+
+  return isNew;
+};
 
 const BlokProject = ({
   slug,
@@ -40,10 +63,14 @@ const BlokProject = ({
   thumbnailPriority = false,
   stackTimelineItem = false,
   external_link,
+  draft = false,
   onProjectHover,
   onProjectLeave,
+  onCategoryClick,
+  activeCategory = null,
 }: Props) => {
   const router = useRouter();
+  const isNew = useIsNewProject(year);
   const hasPrefetchedRef = useRef(false);
   const href = slug ? `/projects/${slug}` : null;
   const externalHref = getSafeExternalHref(external_link?.cached_url);
@@ -71,7 +98,7 @@ const BlokProject = ({
 
   return (
     <div
-      className="blok blok-Project"
+      className={`blok blok-Project ${draft ? styles.projectDraft : ''}`}
       data-project-list-stack-item={stackTimelineItem ? true : undefined}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={onProjectLeave}
@@ -116,13 +143,44 @@ const BlokProject = ({
           {title && (
             <div className="column column-Project">
               <ColorBurstText>{title}</ColorBurstText>
+              {isNew && <NewMarker className={styles.projectNew} />}
             </div>
           )}
         </div>
         <div className="column column-Right">
           {categoryLabel && (
             <div className="column column-Category">
-              <ColorBurstText>{categoryLabel}</ColorBurstText>
+              {onCategoryClick && category ? (
+                category.map((item, index) => {
+                  const label = item.toLowerCase();
+                  return (
+                    <span key={item}>
+                      {index > 0 && ', '}
+                      <button
+                        type="button"
+                        className={`${styles.categoryButton} cursorInteract hoverUnderlineTrigger`}
+                        data-active={
+                          activeCategory?.toLowerCase() === label
+                        }
+                        aria-pressed={
+                          activeCategory?.toLowerCase() === label
+                        }
+                        data-underlined={
+                          activeCategory?.toLowerCase() === label
+                        }
+                        aria-label={`Show ${label} work first`}
+                        onClick={() => onCategoryClick(item)}
+                      >
+                        <span className="hoverUnderline">
+                          <ColorBurstText>{label}</ColorBurstText>
+                        </span>
+                      </button>
+                    </span>
+                  );
+                })
+              ) : (
+                <ColorBurstText>{categoryLabel}</ColorBurstText>
+              )}
             </div>
           )}
           <div className="column column-Icons">
