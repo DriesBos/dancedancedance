@@ -8,6 +8,14 @@
 - Do not add reduced motion preference handling (`prefers-reduced-motion`); this project intentionally keeps motion enabled unless the user explicitly asks otherwise.
 - Don't push to main unless specifically asked to do so.
 
+## Sprint Branch And Release Workflow
+
+- Work on `develop`; use a draft PR into `main` for previews.
+- After preview review and required checks, release only when explicitly requested: merge into `main` with a merge commit and keep `develop`.
+- Merge any hotfixes on `main` back into `develop`.
+- Keep Netlify's production branch set to `main`. Use one production deployment system; check for duplicate Netlify Git and GitHub Actions deployment triggers before changing deployment settings.
+- Batch production releases to conserve Netlify credits; do not publish each intermediate change.
+
 ## Deploy Checks
 
 - Netlify site id: `413466f9-c196-4d8d-8058-b83cda25c765`.
@@ -40,10 +48,18 @@
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,0 +1,8 @@
+// Mirrors the cursor burst on .cbc characters in global.sass.
+.letter
+  display: inline
+  transition: color .3s cubic-bezier(.215, .61, .355, 1)
+
+  &[data-border='true']
+    outline: 1px solid currentColor
+    outline-offset: 1px

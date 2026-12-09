@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 import { fetchPublishedStoryList } from '@/lib/storyblok-stories';
+import { TOOLS, toolPath } from '@/lib/tools';
 
 type StoryblokStoryListItem = {
   slug?: string;
@@ -43,5 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: baseUrl,
     },
     ...(await getPublishedEntries(baseUrl)),
+    { url: `${baseUrl}/tools` },
+    ...TOOLS.map((tool) => ({ url: `${baseUrl}${toolPath(tool.slug)}` })),
   ];
 }

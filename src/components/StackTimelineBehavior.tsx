@@ -17,6 +17,7 @@ const PROJECT_ITEM_STACK_MEDIA_QUERY =
 const isStackTimelinePath = (pathname: string | null) =>
   pathname === '/' ||
   pathname === '/about' ||
+  pathname === '/tools' ||
   pathname?.startsWith('/projects/') === true;
 
 const getParticipants = (pathname: string | null) => {

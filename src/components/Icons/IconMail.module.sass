@@ -1,0 +1,13 @@
+.iconMail
+  overflow: visible
+
+  .open
+    visibility: hidden
+
+  @media (hover: hover)
+    &:hover,
+    :global(.icon:hover) &
+      .closed
+        visibility: hidden
+      .open
+        visibility: visible

@@ -1,0 +1,12 @@
+// A tool needs a fixed working area, not content height: tall enough to draw
+// in, short enough that the footer is a scroll away.
+.blok
+  overflow: visible
+
+.body
+  position: relative
+  display: flex
+  height: clamp(30rem, 78vh, 60rem)
+  min-height: 0
+  @media (max-width: 770px)
+    height: auto

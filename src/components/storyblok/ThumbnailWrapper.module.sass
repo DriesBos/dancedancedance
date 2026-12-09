@@ -58,6 +58,25 @@
     height: 100%
     object-fit: cover
 
+// A project's looping hover video, over its thumbnail image (the poster).
+.thumbnailVideo
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  object-fit: cover
+
+// A project's hover slides, stacked over its thumbnail image.
+.thumbnailSlide
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  object-fit: cover
+  opacity: 0
+  &[data-active='true']
+    opacity: 1
+
 .thumbnailImageLoaded
   opacity: 1
   border-color: color-mix(in srgb, var(--theme-type) 20%, transparent)

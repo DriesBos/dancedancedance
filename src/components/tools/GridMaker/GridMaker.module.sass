@@ -1,0 +1,55 @@
+// Tsunagi Grid inside a tool blok. Colours come from the site theme, so it
+// follows LIGHT, DARK and NIGHT: the type colour draws, the blok is the paper.
+
+.tool
+  // Solid mixes with the blok colour, not see-through: the guides of
+  // neighbouring cells overlap, and see-through strokes stacked into
+  // brighter lines and dots where they cross.
+  --line: color-mix(in srgb, var(--theme-type) 14%, var(--theme-blok))
+  --faint: color-mix(in srgb, var(--theme-type) 30%, var(--theme-blok))
+  position: relative
+  display: flex
+  flex: 1
+  min-width: 0
+  font-size: .75rem
+  line-height: 1.35
+  @media (max-width: 770px)
+    display: none
+
+.tooNarrow
+  display: none
+  padding: var(--blok-padding) var(--spacing-side)
+  @media (max-width: 770px)
+    display: block
+
+// Canvas. The panel is the shared components/tools/ToolPanel.
+.stage
+  display: flex
+  flex: 1
+  min-width: 0
+  align-items: center
+  justify-content: center
+  padding: var(--spacing-base)
+
+.canvas
+  width: 100%
+  height: 100%
+  touch-action: none
+  user-select: none
+
+.guide
+  fill: none
+  stroke: var(--line)
+
+.labels
+  fill: var(--theme-type-muted)
+
+.ghost
+  fill: color-mix(in srgb, var(--theme-type) 15%, var(--theme-blok))
+
+.shape
+  fill: var(--theme-type)
+
+.shapeOutline
+  fill: none
+  stroke: var(--theme-type)

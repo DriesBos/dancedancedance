@@ -41,6 +41,10 @@ type HoverThumbnail = {
   id: number;
   projectSlug: string;
   src: string;
+  /** A looping MP4 played over the image, when the project has one. */
+  video?: string;
+  /** Images cycled over the image (a simple slider, no indicator). */
+  slides?: string[];
   alt: string;
   x: number;
   y: number;
@@ -202,6 +206,38 @@ const getHoverThumbnailImageSrc = (filename: string, frameWidth: number) => {
   });
 };
 
+const HOVER_SLIDE_MS = 600;
+
+/** The hover thumbnail's slider: stacked images, one shown at a time. */
+function HoverSlides({ srcs }: { srcs: string[] }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (srcs.length < 2) return undefined;
+    const timer = window.setInterval(
+      () => setIndex((current) => (current + 1) % srcs.length),
+      HOVER_SLIDE_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [srcs.length]);
+
+  return (
+    <>
+      {srcs.map((src, slide) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className={styles.thumbnailSlide}
+          data-active={slide === index ? 'true' : 'false'}
+          decoding="async"
+        />
+      ))}
+    </>
+  );
+}
+
 export default function ThumbnailWrapper({
   projects,
   hoverEvent,
@@ -220,7 +256,13 @@ export default function ThumbnailWrapper({
   const thumbnailBySlug = useMemo(() => {
     const thumbnails = new Map<
       string,
-      { filename: string; alt: string; aspectRatio: number }
+      {
+        filename: string;
+        alt: string;
+        aspectRatio: number;
+        video?: string;
+        slides?: string[];
+      }
     >();
 
     projects.forEach((project) => {
@@ -230,6 +272,10 @@ export default function ThumbnailWrapper({
         filename: thumbnail.filename,
         alt: project.thumbnail?.alt || project.title || '',
         aspectRatio: thumbnail.aspectRatio,
+        video: project.thumbnail_video
+          ? `https://stream.mux.com/${project.thumbnail_video}/highest.mp4`
+          : undefined,
+        slides: project.thumbnail_slides?.map((slide) => slide.filename),
       });
     });
 
@@ -266,6 +312,19 @@ export default function ThumbnailWrapper({
           },
           warmedHoverThumbnailSrcs,
         );
+        thumbnail.slides?.forEach((slide) => {
+          warmStoryblokImage(
+            slide,
+            {
+              width: assetWidth,
+              quality: HOVER_THUMBNAIL_QUALITY,
+              format: HOVER_THUMBNAIL_FORMAT,
+              noUpscale: true,
+              fetchPriority: 'low',
+            },
+            warmedHoverThumbnailSrcs,
+          );
+        });
       });
     };
 
@@ -362,6 +421,10 @@ export default function ThumbnailWrapper({
           id,
           projectSlug: hoverEvent.projectSlug,
           src: getHoverThumbnailImageSrc(thumbnail.filename, frameWidth),
+          video: thumbnail.video,
+          slides: thumbnail.slides?.map((filename) =>
+            getHoverThumbnailImageSrc(filename, frameWidth),
+          ),
           alt: thumbnail.alt,
           x,
           y,
@@ -454,6 +517,20 @@ export default function ThumbnailWrapper({
                   );
                 }}
               />
+              {thumbnail.slides?.length ? (
+                <HoverSlides srcs={thumbnail.slides} />
+              ) : null}
+              {thumbnail.video ? (
+                <video
+                  className={styles.thumbnailVideo}
+                  src={thumbnail.video}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                />
+              ) : null}
             </div>
           </div>
         );

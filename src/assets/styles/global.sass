@@ -343,65 +343,6 @@ mux-player, .muxPlayer
         align-items: center
         padding: 0 !important
         margin: 0
-        .searchInput
-          position: relative
-          display: inline-flex
-          align-items: center
-          flex: 0 0 auto
-          min-width: auto
-          max-width: none
-          overflow: visible
-          color: var(--theme-type-muted)
-          opacity: 1
-          @media (max-width: 770px)
-            display: none
-          .icon
-            opacity: 1 !important
-          &[data-active="true"]
-            color: inherit
-            opacity: 1
-          &:hover
-            @media (hover: hover)
-              color: inherit
-              opacity: 1
-          &-Trigger
-            background: none
-            border: 0
-            color: inherit
-            margin: 0
-            font: inherit
-            line-height: inherit
-            display: inline-flex
-            align-items: center
-            justify-content: center
-            flex: 0 0 auto
-            position: relative
-            z-index: 1
-            padding-bottom: var(--filter-bottom-padding) !important
-          &-Field
-            position: absolute
-            right: 100%
-            bottom: 0
-            transform: translateY(-50%)
-            width: 0
-            min-width: 0
-            border: 0
-            background: transparent
-            color: inherit
-            font: inherit
-            line-height: inherit
-            outline: none
-            padding: 0
-            opacity: 0
-            pointer-events: none
-            transition: width var(--transition-button), padding var(--transition-button), opacity var(--transition-button)
-            &::placeholder
-              color: inherit
-              opacity: var(--theme-muted-opacity)
-          &[data-active="true"] .searchInput-Field
-            width: clamp(7rem, 14vw, 12rem)
-            opacity: 1
-            pointer-events: auto
         &_NextPrev
           position: relative
           display: inline-flex
@@ -525,9 +466,11 @@ mux-player, .muxPlayer
         opacity: 0
       .icon:last-child svg
         transition: transform var(--transition-button)
-      @media (hover: hover)
-        .icon:last-child:hover svg
-          transform: translateX(2px)
+    // The arrow icon ignores pointer events, so the whole card drives its
+    // nudge. Hovering the external link button leaves it still.
+    @media (hover: hover)
+      &:hover:not(:has(.icon-ExternalLink:hover)) .column-Icons .icon:last-child svg
+        transform: translateX(2px)
     .column-Category
       padding-left: calc(var(--spacing-base) / 2) !important
     .row
@@ -541,6 +484,12 @@ mux-player, .muxPlayer
       & > .column
         position: relative
         z-index: 1
+      // Lift the right column above .projectCardLink (z-index 2) so the
+      // external link button can be hovered and clicked. The column itself
+      // lets clicks fall through to the card link.
+      & > .column-Right
+        z-index: 3
+        pointer-events: none
     @media (max-width: 770px)
       .column-Left
         width: auto
@@ -706,7 +655,7 @@ body
         &-Footer
           z-index: 1
           margin-top: var(--blok-height)
-    &:is([data-page='home'], [data-page='about'], [data-page='projects'])
+    &:is([data-page='home'], [data-page='about'], [data-page='projects'], [data-page='tools'])
       // Not gated on the stack timeline: the panel is a static transform and
       // fades in with its blok's own entrance. Gating it on the JS ready flag
       // (set after hydration, ~700ms) made it pop in after the entrance ended.
