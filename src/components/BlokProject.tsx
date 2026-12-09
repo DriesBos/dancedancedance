@@ -111,6 +111,9 @@ const BlokProject = ({
           href={href}
           className={`${styles.cardLink} cursorInteract`}
           aria-label={`View ${projectLabel}`}
+          // Prefetched on hover, touch and focus instead (prefetchProject);
+          // viewport prefetch fetched every visible project on page load.
+          prefetch={false}
           onFocus={prefetchProject}
         />
       )}
@@ -129,6 +132,8 @@ const BlokProject = ({
             className={styles.projectThumbnailImage}
             quality={70}
             loading={thumbnailPriority ? 'eager' : 'lazy'}
+            // The first thumbnail is the mobile LCP image.
+            fetchPriority={thumbnailPriority ? 'high' : undefined}
           />
         </div>
       ) : null}

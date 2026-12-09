@@ -35,6 +35,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 This app uses tag-based cache invalidation for Storyblok content.
 
 1. Set `STORYBLOK_REVALIDATE_SECRET` in your environment.
-2. Configure a Storyblok webhook (published/unpublished/deleted) to call:
-   `POST /api/storyblok/revalidate?secret=YOUR_SECRET`
+2. Configure a Storyblok webhook (published/unpublished/deleted) to call
+   `POST /api/storyblok/revalidate`, and set its **Webhook secret** to the same
+   value. Storyblok then signs each call (`webhook-signature`, HMAC-SHA1 of the
+   body). For a manual call, send the secret in an `x-webhook-secret` header.
+   The secret is never accepted as a query parameter.
 3. The webhook route revalidates Storyblok tags and relevant paths, and flushes Storyblok memory cache when available.

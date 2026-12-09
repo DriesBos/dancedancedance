@@ -1,0 +1,107 @@
+// ColorBurst Type inside a tool blok. The stage keeps its own colours (they
+// go into the PNG); the panel and composer follow the site theme.
+.tool
+  position: relative
+  display: flex
+  flex: 1
+  min-width: 0
+  @media (max-width: 770px)
+    height: 75svh
+
+.stage
+  display: flex
+  flex: 1
+  flex-direction: column
+  min-width: 0
+  overflow: hidden
+
+// The letters. touch-action: none so a finger drag bursts instead of scrolling.
+.canvas
+  display: flex
+  flex: 1
+  min-height: 0
+  flex-direction: column
+  justify-content: center
+  align-items: flex-start
+  padding: var(--spacing-base) var(--spacing-side)
+  overflow: auto
+  touch-action: none
+  user-select: none
+  &[data-align='center']
+    align-items: center
+    text-align: center
+  &[data-fit='true']
+    overflow: hidden
+
+// The body's Söhne, not the global span rule, so both weights work.
+.text,
+.text span
+  font-family: inherit
+  font-size: inherit
+  font-weight: inherit
+  line-height: inherit
+  letter-spacing: inherit
+  color: inherit
+
+.text
+  max-width: 100%
+  white-space: pre-wrap
+  overflow-wrap: anywhere
+  [data-fit='true'] > &
+    width: max-content
+    max-width: none
+    white-space: pre
+
+// A chat-style bar under the stage: − and + for size, the message, send.
+.composer
+  display: flex
+  align-items: flex-end
+  gap: .5rem
+  padding: .75rem var(--spacing-side)
+  background: var(--theme-blok)
+  color: var(--theme-type)
+  border-top: 1px solid color-mix(in srgb, var(--theme-type) 14%, var(--theme-blok))
+
+.composerField
+  flex: 1
+  min-width: 0
+  min-height: 2rem
+  max-height: 7.5rem
+  padding: .375rem .75rem
+  border: 1px solid currentColor
+  border-radius: 1rem
+  background: transparent
+  color: inherit
+  font: inherit
+  line-height: 1.25
+  resize: none
+  outline: none
+  &::placeholder
+    color: inherit
+    opacity: var(--theme-muted-opacity)
+  &:focus-visible
+    outline: 1px solid currentColor
+    outline-offset: 1px
+
+.composerButton
+  display: flex
+  flex: none
+  align-items: center
+  justify-content: center
+  width: 2rem
+  height: 2rem
+  border: 1px solid currentColor
+  border-radius: 50%
+  background: transparent
+  color: inherit
+  font: inherit
+  line-height: 1
+  &:disabled
+    opacity: var(--theme-muted-opacity)
+  svg
+    width: .875rem
+    height: .875rem
+
+// The arrow points right in the icon; turn it up for send.
+.send svg
+  transform: rotate(-90deg)

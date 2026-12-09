@@ -51,7 +51,8 @@ export default function MuxPlayer({
       playbackId={playbackId}
       poster={poster}
       placeholder={
-        poster || `https://image.mux.com/${playbackId}/thumbnail.jpg?time=0`
+        // Full-size JPEG was ~90 KB; a 640 px WebP is a fraction of that.
+        poster || `https://image.mux.com/${playbackId}/thumbnail.webp?time=0&width=640`
       }
       loop={loop}
       muted

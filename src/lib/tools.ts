@@ -76,6 +76,16 @@ export const TOOLS = [
     imageHeight: 706,
     imageAlt: 'Komorebi Light: soft spots of sunlight drifting on a pale grey ground.',
   },
+  {
+    slug: 'colorburst',
+    name: 'ColorBurst Type',
+    description:
+      'The colour burst typography from this site as a tool. Type a message, size it, tune the colours and how the letters burst, then export a PNG or the settings.',
+    image: '/tools/colorburst.png',
+    imageWidth: 2880,
+    imageHeight: 1412,
+    imageAlt: 'ColorBurst Type: a large white message on black with a few letters burst into green, yellow and pink.',
+  },
 ] as const satisfies readonly Tool[];
 
 export type ToolSlug = (typeof TOOLS)[number]['slug'];

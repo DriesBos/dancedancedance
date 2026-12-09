@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 
+// Pages and API routes are rendered by a Netlify function, which netlify.toml
+// [[headers]] do not reach, so they get their headers here. Static files get
+// the same list from netlify.toml. Keep the two in sync.
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -8,6 +11,9 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+// Static policy, no nonce: a per-request nonce would force dynamic rendering
+// and defeat the cacheComponents / CDN caching. 'unsafe-inline' is needed for
+// the inline UI-state script in layout.tsx and Next's inline RSC payloads.
 const CONTENT_SECURITY_POLICY =
   [
     "default-src 'self'",

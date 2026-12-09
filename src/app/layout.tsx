@@ -154,7 +154,23 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  // Declared in the HTML so search engines find a favicon without running JS;
+  // FaviconSwitcher replaces these with its animated icon in the browser.
   icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      {
+        url: '/favicon-light.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: light)',
+      },
+      {
+        url: '/favicon-dark.svg',
+        type: 'image/svg+xml',
+        media: '(prefers-color-scheme: dark)',
+      },
+      { url: '/favicon-light-96x96.png', sizes: '96x96', type: 'image/png' },
+    ],
     apple: [
       {
         url: '/web-app-icon-180.png',
@@ -190,9 +206,6 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: ['/og-image.png'],
   },
-  other: {
-    'theme-color': THEME_META_COLORS.LIGHT.bg,
-  },
 };
 
 export const viewport: Viewport = {
@@ -200,6 +213,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'overlays-content',
+  // Initial value only: the inline UI-state script and AppInitStore update
+  // this meta tag to match the active theme.
+  themeColor: THEME_META_COLORS.LIGHT.bg,
 };
 
 export default async function RootLayout({

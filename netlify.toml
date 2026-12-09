@@ -5,7 +5,10 @@
 [build.environment]
   NEXT_TELEMETRY_DISABLED = "1"
 
-# Security and compression headers for all pages
+# Security headers for files Netlify serves from the CDN (/_next/static,
+# images, fonts). Netlify does not apply these to SSR/function responses, so
+# src/proxy.ts sets the same headers (plus the CSP) on pages and API routes.
+# Keep the two lists in sync.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -14,4 +17,3 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    # Content-Security-Policy is enforced in src/proxy.ts so each response can nonce Next scripts.

@@ -54,5 +54,7 @@ test('newsletter submission returns to idle after terminal feedback', () => {
 
 test('color-burst text can keep a stable accessible label while scrambling', () => {
   assert.match(colorBurstSource, /accessibleText\?: string/);
-  assert.match(colorBurstSource, /\{accessibleText \?\? children\}/);
+  // The accessible label is separate; the scrambling text is aria-hidden.
+  assert.match(colorBurstSource, /className="visuallyHidden">\{accessibleText\}/);
+  assert.match(colorBurstSource, /data-cb-src="" aria-hidden="true"/);
 });

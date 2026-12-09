@@ -45,18 +45,20 @@ const buildPageMetadata = ({
   canonical,
   imageUrl = '/og-image.png',
   imageAlt = title,
+  ogType = 'website',
 }: {
   title: string;
   description: string;
   canonical: string;
   imageUrl?: string;
   imageAlt?: string;
+  ogType?: 'website' | 'article';
 }): Metadata => ({
   title,
   description,
   alternates: { canonical },
   openGraph: {
-    type: 'website',
+    type: ogType,
     url: canonical,
     siteName: 'Dries Bos',
     locale: 'en_US',
@@ -213,6 +215,7 @@ export async function generateMetadata({
         canonical,
         imageUrl,
         imageAlt: thumbnail?.alt || title,
+        ogType: 'article',
       });
     }
 
