@@ -1,0 +1,19 @@
+{
+  "slug": "example-project",
+  "title": "Example Project",
+  "year": "2026-06-30",
+  "category": ["Website"],
+  "highlight": false,
+  "externalUrl": "https://example.com/",
+  "thumbnail": "./thumb.png",
+  "intro": {
+    "details": "Role — Design & Development\nOutput — Website",
+    "text": "One or two sentences that open the project.",
+    "more": "The longer story, shown when the visitor expands the text."
+  },
+  "rows": [
+    { "wide": true, "columns": [{ "image": "./thumb.png", "alt": "Home page" }, { "image": "./thumb.png" }] },
+    { "columns": [{ "video": { "muxPlaybackId": "MUX_PLAYBACK_ID", "placeholder": "./thumb.png", "aspectRatio": "16 / 9" } }] },
+    { "columns": [{ "slider": ["./thumb.png", "./thumb.png"], "caption": "A caption" }] }
+  ]
+}

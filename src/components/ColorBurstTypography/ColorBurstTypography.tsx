@@ -5,10 +5,10 @@ import { gsap } from '@/lib/gsap';
 import { isColorBurstTheme, LIGHT_THEME } from '@/lib/theme';
 import { useStore } from '@/store/store';
 
-const COLORS = ['#85AF00', '#FFCC00', '#FB9CFD', '#A19BFF', '#FF4C00'] as const;
-const ICON_COLORS = ['#85AF00', '#FFCC00', '#FB9CFD', '#A19BFF'] as const;
-const LIGHT_ICON_COLORS = ['#85AF00', '#FB9CFD', '#A19BFF'] as const;
-const REPLACEMENTS: Record<string, string> = {
+export const COLORS = ['#85AF00', '#FFCC00', '#FB9CFD', '#A19BFF', '#FF4C00'] as const;
+export const ICON_COLORS = ['#85AF00', '#FFCC00', '#FB9CFD', '#A19BFF'] as const;
+export const LIGHT_ICON_COLORS = ['#85AF00', '#FB9CFD', '#A19BFF'] as const;
+export const REPLACEMENTS: Record<string, string> = {
   A: '4',
   B: '8',
   E: '3',

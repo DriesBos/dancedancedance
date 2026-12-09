@@ -138,3 +138,43 @@
 
 .IconTheme[data-theme='DARK'] .IconTheme-Circle
   left: calc(var(--spacing-base) / 2 + ((var(--icon-size) * 2)) - (var(--icon-size) / 5 * 4))
+
+// Hover nudges for arrow buttons, matching the intro and project list arrows.
+// Previous buttons carry .icon-Rotate (180deg), so the same +x moves them left.
+.column-Icons_NextPrev .icon svg,
+.icon-Footer > *
+  transition: transform var(--transition-button)
+
+@media (hover: hover)
+  .column-Icons_NextPrev .icon.active:hover svg
+    transform: translateX(2px)
+  .icon-Footer:hover > *
+    transform: translateY(-2px)
+
+// Hover underline for non-link text (filter labels, project category tags):
+// the same line weight, spacing and .66s draw-in as .linkAnimation and the
+// markdown links. Put .hoverUnderline on the text and .hoverUnderlineTrigger
+// on the element that receives the hover.
+.hoverUnderline
+  background-image: linear-gradient(currentColor, currentColor)
+  background-repeat: no-repeat
+  background-position: 0 100%
+  background-size: 0% var(--border-hyperlink)
+  -webkit-box-decoration-break: clone
+  box-decoration-break: clone
+
+.hoverUnderlineTrigger:hover .hoverUnderline
+  @media (hover: hover)
+    animation: hoverUnderline .66s ease
+    animation-iteration-count: 1
+    animation-fill-mode: forwards
+
+// Keeps the line drawn, e.g. on the pinned category tag.
+.hoverUnderlineTrigger[data-underlined='true'] .hoverUnderline
+  background-size: 100% var(--border-hyperlink)
+
+@keyframes hoverUnderline
+  0%
+    background-size: 0% var(--border-hyperlink)
+  100%
+    background-size: 100% var(--border-hyperlink)
