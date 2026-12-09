@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// ponytail: fixed 2.5s wait (no real "animation settled" signal) and only 3
-// pages (/, /about, first /projects/...) — not a full-site crawl.
+// ponytail: polls for up to MAX_WAIT_MS (no real "animation settled" signal)
+// and only checks 3 pages (/, /about, first /projects/...) — not a full-site
+// crawl.
 //
 // Real-render check for the blok entrance animation. Source-regex tests can
 // pass while the site ships with `.blok` stuck at `opacity: 0` — this starts
@@ -17,7 +18,12 @@ const PORT = 3102;
 const BASE_URL = `http://localhost:${PORT}`;
 const AGENT_BROWSER = path.join(ROOT, 'node_modules', '.bin', 'agent-browser');
 const SESSION = `check-entrance-${process.pid}`;
+// The stagger grows with the page: the footer of a page with n animated bloks
+// starts at .35s + n * .165s and fades for 1s, so /about (9 bloks) needs ~2.9s.
+// Poll instead of one fixed wait, so slower CI runners still settle in time.
 const WAIT_MS = 2500;
+const POLL_MS = 500;
+const MAX_WAIT_MS = 8000;
 
 const EVAL_SCRIPT = `
 (() => {
@@ -80,8 +86,12 @@ async function checkPage(url) {
   ab(['set', 'viewport', '412', '900']);
   ab(['navigate', url]);
   ab(['wait', String(WAIT_MS)]);
-  const { result } = ab(['eval', '--stdin'], EVAL_SCRIPT);
-  const data = JSON.parse(result);
+  let data;
+  for (let waited = WAIT_MS; ; waited += POLL_MS) {
+    data = JSON.parse(ab(['eval', '--stdin'], EVAL_SCRIPT).result);
+    if (data.failing.length === 0 || waited >= MAX_WAIT_MS) break;
+    ab(['wait', String(POLL_MS)]);
+  }
 
   const problems = [];
   if (data.blokCount < 3) problems.push(`only ${data.blokCount} .blok elements (need >= 3)`);
