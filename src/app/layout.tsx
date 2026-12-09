@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import '@/assets/styles/reset.css';
 import '@/assets/styles/form-reset.css';
 import '@/assets/styles/vars.sass';
@@ -207,6 +208,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const projects = await fetchProjectSlugs();
+  const gaId = process.env.NEXT_PUBLIC_GA_ID || 'G-QZ3TQGF0XQ';
 
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -233,6 +235,20 @@ export default async function RootLayout({
         {/* Page background effects are temporarily disabled. */}
         <AppInitializer />
         <ClientEnhancements />
+        {gaId && (
+          <>
+            <Script
+              id="google-analytics-bootstrap"
+              src={`/api/google-analytics/bootstrap?measurementId=${encodeURIComponent(gaId)}`}
+              strategy="lazyOnload"
+            />
+            <Script
+              id="google-analytics-loader"
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="lazyOnload"
+            />
+          </>
+        )}
         <HeaderInitAnimation />
         <main className="main">
           <BlokHead projects={projects} />
