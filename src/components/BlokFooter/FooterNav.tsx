@@ -10,6 +10,9 @@ const FooterNav = () => {
       <Link href="/about" prefetch={true} className="cursorInteract linkAnimation">
         <ColorBurstText>About</ColorBurstText>
       </Link>
+      <Link href="/tools" prefetch={true} className="cursorInteract linkAnimation">
+        <ColorBurstText>Tools</ColorBurstText>
+      </Link>
     </>
   );
 };

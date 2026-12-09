@@ -1,0 +1,35 @@
+.button
+  display: none
+  place-items: center
+  width: 1.75rem
+  height: 1.75rem
+  margin: -.5rem -.4rem
+  flex-shrink: 0
+  color: inherit
+  @media (hover: none), (pointer: coarse)
+    display: grid
+  span
+    display: grid
+    place-items: center
+    width: .875rem
+    height: .875rem
+    border-radius: 50%
+    background: color-mix(in srgb, var(--theme-type) 10%, transparent)
+    font-size: .625rem
+    line-height: 1
+  &[data-open='true'] span
+    background: var(--theme-type)
+    color: var(--theme-blok)
+
+.card
+  position: fixed
+  z-index: 9998
+  max-width: 15rem
+  padding: .5rem .75rem .6rem
+  border-radius: .75rem
+  background: var(--theme-type)
+  color: var(--theme-bg)
+  font-size: var(--font-size-caption)
+  line-height: 1.35
+  white-space: pre-line
+  pointer-events: none

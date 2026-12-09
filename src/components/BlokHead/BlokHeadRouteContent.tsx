@@ -14,6 +14,7 @@ import IconFullscreen from '@/components/Icons/IconFullscreen';
 import IconLinkOutside from '@/components/Icons/IconLinkOutside';
 import IconMail from '@/components/Icons/IconMail';
 import { getSafeExternalHref } from '@/lib/safe-url';
+import { TOOLS } from '@/lib/tools';
 import { vibrate } from '@/lib/vibration';
 import styles from './BlokHead.module.sass';
 
@@ -55,6 +56,7 @@ const BlokHeadRouteContent = ({
     () => projects.map((project) => project.slug),
     [projects],
   );
+  const toolSlugs = useMemo(() => TOOLS.map((tool) => tool.slug as string), []);
 
   const currentSlug = useMemo(
     () => currentPath.split('/')[2] || '',
@@ -66,51 +68,63 @@ const BlokHeadRouteContent = ({
     if (route === 'about' || route === 'projects') {
       return route;
     }
+    // The /tools index has a close; a tool page has the project header.
+    if (route === 'tools') {
+      return currentPath.split('/')[2] ? 'tool' : 'tools';
+    }
     return 'home';
   }, [currentPath]);
 
+  // Projects and tools both step through their own list with previous/next.
+  const isTool = pathName === 'tool';
+  const hasSequence = pathName === 'projects' || isTool;
+  const sequenceSlugs = isTool ? toolSlugs : projectSlugs;
+  const sequenceBase = isTool ? '/tools' : '/projects';
+  const itemLabel = isTool ? 'tool' : 'project';
+
   const currentProjectIndex = useMemo(() => {
-    if (projectSlugs.length === 0 || !currentSlug) return -1;
-    return projectSlugs.indexOf(currentSlug);
-  }, [projectSlugs, currentSlug]);
+    if (sequenceSlugs.length === 0 || !currentSlug) return -1;
+    return sequenceSlugs.indexOf(currentSlug);
+  }, [sequenceSlugs, currentSlug]);
 
   const prevProjectSlug = useMemo(() => {
     if (currentProjectIndex <= 0) return null;
-    return projectSlugs[currentProjectIndex - 1] ?? null;
-  }, [projectSlugs, currentProjectIndex]);
+    return sequenceSlugs[currentProjectIndex - 1] ?? null;
+  }, [sequenceSlugs, currentProjectIndex]);
 
   const nextProjectSlug = useMemo(() => {
     if (
       currentProjectIndex === -1 ||
-      currentProjectIndex >= projectSlugs.length - 1
+      currentProjectIndex >= sequenceSlugs.length - 1
     ) {
       return null;
     }
-    return projectSlugs[currentProjectIndex + 1] ?? null;
-  }, [projectSlugs, currentProjectIndex]);
+    return sequenceSlugs[currentProjectIndex + 1] ?? null;
+  }, [sequenceSlugs, currentProjectIndex]);
 
-  const prevProjectHref = prevProjectSlug ? `/projects/${prevProjectSlug}` : null;
-  const nextProjectHref = nextProjectSlug ? `/projects/${nextProjectSlug}` : null;
+  const prevProjectHref = prevProjectSlug ? `${sequenceBase}/${prevProjectSlug}` : null;
+  const nextProjectHref = nextProjectSlug ? `${sequenceBase}/${nextProjectSlug}` : null;
   const hasPrev = !!prevProjectHref;
   const hasNext = !!nextProjectHref;
 
   const projectName = useMemo(() => {
     if (!currentSlug) return '';
+    if (isTool) return TOOLS.find((tool) => tool.slug === currentSlug)?.name ?? '';
     return currentSlug
       .replace(/-/g, ' ')
       .split(' ')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
-  }, [currentSlug]);
+  }, [currentSlug, isTool]);
 
   const titleText = useMemo(() => {
-    if (pathName === 'projects') {
+    if (hasSequence) {
       return projectName ? `Dries Bos & ${projectName}` : 'Dries Bos';
     }
     return 'Dries Bos — Creative Developer';
-  }, [pathName, projectName]);
+  }, [hasSequence, projectName]);
 
-  const titleTokenFormat = pathName === 'projects' ? 'ampersand' : 'emdash';
+  const titleTokenFormat = hasSequence ? 'ampersand' : 'emdash';
   const shouldSwapTitleText = isTitleOverflowing
     ? titleTokenFormat === 'ampersand'
       ? titleText.includes('&')
@@ -294,7 +308,7 @@ const BlokHeadRouteContent = ({
   }, [pathName, clickNext, clickPrev]);
 
   useEffect(() => {
-    if (pathName !== 'projects') return;
+    if (!hasSequence) return;
 
     if (prevProjectHref) {
       router.prefetch(prevProjectHref);
@@ -302,18 +316,61 @@ const BlokHeadRouteContent = ({
     if (nextProjectHref) {
       router.prefetch(nextProjectHref);
     }
-  }, [router, pathName, prevProjectHref, nextProjectHref]);
+  }, [router, hasSequence, prevProjectHref, nextProjectHref]);
+
+  // On a tool page: did the visitor last press inside the tool?
+  const toolEngagedRef = useRef(false);
+  useEffect(() => {
+    toolEngagedRef.current = false;
+    if (!isTool) return;
+    const onDown = (event: PointerEvent) => {
+      toolEngagedRef.current =
+        event.target instanceof Element && !!event.target.closest('.page-Tool');
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [isTool, currentPath]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Intentional: Escape always returns home, even with focus in an input
-      // (search/newsletter). Global "exit" gesture; do not gate on activeElement.
+      const target = e.target;
+      const inField =
+        target instanceof HTMLElement &&
+        (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable);
+
       if (e.key === 'Escape') {
+        if (isTool) {
+          if (e.defaultPrevented) return;
+          // Escape steps out one level at a time: first out of a focused
+          // field or slider, or out of the tool after a press inside it;
+          // the next Escape goes to the tool overview.
+          if (inField) {
+            target.blur();
+            return;
+          }
+          if (toolEngagedRef.current) {
+            toolEngagedRef.current = false;
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            return;
+          }
+          router.push('/tools');
+          return;
+        }
+        // Elsewhere Escape always returns home, even with focus in an input
+        // (search/newsletter): the global "exit" gesture. The tool overview
+        // is one step below home, so it goes there too.
         router.push('/');
         return;
       }
 
-      if (pathName === 'projects') {
+      if (isTool) {
+        // The keys belong to the tool after a press inside it (Tsunagi moves
+        // its shape with the arrows), and always to sliders and text fields.
+        if (toolEngagedRef.current || inField) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      }
+
+      if (hasSequence) {
         if (e.key === 'ArrowLeft' && prevProjectHref) {
           router.push(prevProjectHref);
         } else if (e.key === 'ArrowRight' && nextProjectHref) {
@@ -326,7 +383,7 @@ const BlokHeadRouteContent = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [router, pathName, prevProjectHref, nextProjectHref]);
+  }, [router, isTool, hasSequence, prevProjectHref, nextProjectHref]);
 
   return (
     <Row className={styles.row}>
@@ -344,7 +401,7 @@ const BlokHeadRouteContent = ({
                 tokenFormat={titleTokenFormat}
                 durationSeconds={TITLE_SWAP_DURATION_SECONDS}
               />
-            ) : pathName === 'projects' ? (
+            ) : hasSequence ? (
               <ColorBurstText>{titleText}</ColorBurstText>
             ) : (
               <>
@@ -409,6 +466,11 @@ const BlokHeadRouteContent = ({
             </Link>
           </>
         )}
+        {pathName === 'tools' && (
+          <Link href="/" prefetch={true} className="icon cursorMagnetic" aria-label="Close and go home">
+            <IconClose />
+          </Link>
+        )}
         {pathName === 'about' && (
           <>
             <div
@@ -424,9 +486,9 @@ const BlokHeadRouteContent = ({
             </Link>
           </>
         )}
-        {pathName === 'projects' && (
+        {hasSequence && (
           <>
-            {externalHref && (
+            {!isTool && externalHref && (
               <a
                 href={externalHref}
                 target="_blank"
@@ -443,7 +505,7 @@ const BlokHeadRouteContent = ({
                 type="button"
                 onClick={() => void clickPrev()}
                 disabled={!hasPrev}
-                aria-label="Previous project"
+                aria-label={`Previous ${itemLabel}`}
                 className={`${
                   hasPrev ? 'active' : 'disabled'
                 } icon icon-Wide icon-Rotate headerDesktop cursorMagnetic`}
@@ -454,7 +516,7 @@ const BlokHeadRouteContent = ({
                 type="button"
                 onClick={() => void clickPrev()}
                 disabled={!hasPrev}
-                aria-label="Previous project"
+                aria-label={`Previous ${itemLabel}`}
                 className={`${
                   hasPrev ? 'active' : 'disabled'
                 } icon icon-Rotate headerMobile cursorMagnetic`}
@@ -463,14 +525,14 @@ const BlokHeadRouteContent = ({
               </button>
               <div className="projectNumber headerDesktop">
                 <ColorBurstText>
-                  {`${currentProjectIndex + 1}/${projectSlugs.length}`}
+                  {`${currentProjectIndex + 1}/${sequenceSlugs.length}`}
                 </ColorBurstText>
               </div>
               <button
                 type="button"
                 onClick={() => void clickNext()}
                 disabled={!hasNext}
-                aria-label="Next project"
+                aria-label={`Next ${itemLabel}`}
                 className={`${
                   hasNext ? 'active' : 'disabled'
                 } icon icon-Wide headerDesktop cursorMagnetic`}
@@ -481,7 +543,7 @@ const BlokHeadRouteContent = ({
                 type="button"
                 onClick={() => void clickNext()}
                 disabled={!hasNext}
-                aria-label="Next project"
+                aria-label={`Next ${itemLabel}`}
                 className={`${
                   hasNext ? 'active' : 'disabled'
                 } icon headerMobile cursorMagnetic`}
@@ -489,7 +551,12 @@ const BlokHeadRouteContent = ({
                 <IconArrow />
               </button>
             </div>
-            <Link href="/" prefetch={true} className="icon cursorMagnetic" aria-label="Close and go home">
+            <Link
+              href={isTool ? '/tools' : '/'}
+              prefetch={true}
+              className="icon cursorMagnetic"
+              aria-label={isTool ? 'Close and go to the tools' : 'Close and go home'}
+            >
               <IconClose />
             </Link>
           </>

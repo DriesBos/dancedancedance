@@ -1,4 +1,5 @@
 import { createElement, type ReactNode } from 'react';
+import Link from 'next/link';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import { renderWordSwapChildren } from '@/components/InlineWordSwapText/renderWordSwap';
 import styles from './TheMarkdown.module.sass';
@@ -79,6 +80,16 @@ const Markdown = ({ content, className = '' }: MarkdownProps) => {
       const linkClassName = [className, isMailto ? 'cursorMessage' : null]
         .filter(Boolean)
         .join(' ');
+
+      // Links inside the site go through the router: a full page load would
+      // reset the visitor's layout (fullscreen) and theme to their defaults.
+      if (typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) {
+        return (
+          <Link href={href} className={linkClassName || undefined} {...props}>
+            {renderWordSwapChildren(children, 'md-link')}
+          </Link>
+        );
+      }
 
       return (
         <a

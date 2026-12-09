@@ -1,0 +1,301 @@
+// The settings panel every tool shares: it slides out to the right and the
+// tool's stage takes the freed space. Colours come from the site theme.
+$panel-width: 17rem
+
+.panelWrap
+  --line: color-mix(in srgb, var(--theme-type) 14%, transparent)
+  --faint: color-mix(in srgb, var(--theme-type) 30%, transparent)
+  --pill-width: 2.75rem
+  flex-shrink: 0
+  width: $panel-width
+  overflow: hidden
+  font-size: .75rem
+  line-height: 1.35
+  position: relative
+  transition: width .3s ease-out
+  &[data-open='false']
+    width: 0
+
+// Softens the cut where the panel scrolls past the blok's bottom edge: a
+// little blur and a fade into the blok colour.
+.fade
+  position: absolute
+  right: 0
+  bottom: 0
+  left: var(--border-width)
+  height: 3.5rem
+  pointer-events: none
+  background: linear-gradient(to bottom, transparent, var(--theme-blok) 85%)
+  backdrop-filter: blur(3px)
+  mask-image: linear-gradient(to bottom, transparent, #000 60%)
+  opacity: 0
+  transition: opacity var(--transition-button)
+  &[data-visible='true']
+    opacity: 1
+
+.panel
+  display: flex
+  flex-direction: column
+  gap: 1.5rem
+  width: $panel-width
+  height: 100%
+  overflow-y: auto
+  padding: var(--spacing-base)
+  border-left: var(--border-width) solid currentColor
+  user-select: text
+
+.panelHeader
+  display: flex
+  align-items: center
+  min-height: var(--icon-size)
+  padding-right: calc(var(--icon-size) + 1rem)
+
+.title
+  font-size: 1rem
+
+// The panel toggle: the site's list arrow at the header's icon size, in line
+// with the panel's padding, so when open it sits in the panel header's corner.
+.toggle
+  position: absolute
+  top: var(--spacing-base)
+  right: var(--spacing-base)
+  z-index: 2
+  display: flex
+  color: inherit
+  svg
+    width: var(--icon-size)
+    height: var(--icon-size)
+    transition: transform .3s ease-out
+  &[data-open='false'] svg
+    transform: rotate(180deg)
+
+.section
+  display: flex
+  flex-direction: column
+  gap: .75rem
+
+.sectionHead
+  display: flex
+  align-items: center
+  gap: .375rem
+  align-self: flex-start
+
+.sectionTitle
+  font-size: var(--font-size-caption)
+  line-height: 1
+  letter-spacing: .12em
+  text-transform: uppercase
+  color: var(--theme-type-muted)
+
+.actions
+  display: flex
+  flex-wrap: wrap
+  gap: .375rem 1rem
+
+// Text buttons
+.textButton
+  align-self: flex-start
+  flex-shrink: 0
+  text-align: left
+  white-space: nowrap
+  color: inherit
+  font-size: inherit
+  line-height: inherit
+  text-underline-offset: 4px
+  text-decoration-thickness: var(--border-hyperlink)
+
+.check[aria-pressed='true']
+  text-decoration-line: underline
+
+.action
+  &:hover, &:active
+    text-decoration-line: underline
+  &:disabled
+    text-decoration-line: none
+    opacity: .4
+
+// Slider
+.slider
+  display: flex
+  flex-direction: column
+  gap: .25rem
+  &[data-disabled='true']
+    opacity: .4
+
+.sliderHead
+  display: flex
+  align-items: center
+  gap: .375rem
+  label
+    font-size: inherit
+
+.note
+  margin-left: auto
+  color: var(--theme-type-muted)
+  font-size: inherit
+  font-variant-numeric: tabular-nums
+
+.track
+  position: relative
+  height: 1.5rem
+
+.line, .lineFill
+  position: absolute
+  top: 50%
+  left: 0
+  height: 1px
+  transform: translateY(-50%)
+
+.line
+  right: 0
+  background: var(--faint)
+
+.lineFill
+  background: var(--theme-type)
+
+.range
+  position: absolute
+  inset: 0
+  width: 100%
+  height: 100%
+  margin: 0
+  opacity: 0
+
+.pill
+  position: absolute
+  top: 0
+  display: flex
+  align-items: center
+  justify-content: center
+  width: var(--pill-width)
+  height: 1.5rem
+  box-sizing: border-box
+  border: var(--border-width) solid var(--theme-type)
+  border-radius: 10000px
+  background: var(--theme-blok)
+  color: var(--theme-type)
+  font-size: var(--font-size-caption)
+  line-height: 1
+  font-variant-numeric: tabular-nums
+  pointer-events: none
+  outline-offset: 2px
+
+.range:focus-visible + .pill
+  outline: 1px solid var(--theme-type)
+
+// Colour: a swatch with the native picker lying invisibly on top
+.color
+  display: flex
+  align-items: center
+  gap: .5rem
+  cursor: pointer
+  font-size: inherit
+
+.swatch
+  position: relative
+  width: 1.5rem
+  height: 1.5rem
+  flex-shrink: 0
+  border-radius: 50%
+  border: 1px solid var(--line)
+  input
+    position: absolute
+    inset: 0
+    width: 100%
+    height: 100%
+    opacity: 0
+    cursor: pointer
+  input:focus-visible
+    opacity: 0
+  &:has(input:focus-visible)
+    outline: 1px solid var(--theme-type)
+    outline-offset: 2px
+
+.colorValue
+  margin-left: auto
+  color: var(--theme-type-muted)
+  font-variant-numeric: tabular-nums
+  text-transform: uppercase
+
+// Inputs
+.field
+  width: 100%
+  min-width: 0
+  height: 2rem
+  padding: 0 .5rem
+  border: 1px solid var(--line)
+  border-radius: 4px
+  background: transparent
+  color: inherit
+  font-size: inherit
+  &::placeholder
+    color: var(--faint)
+
+.status
+  min-height: 1.25rem
+  font-size: inherit
+
+// Narrow screens: the panel lies over the tool instead of squeezing it.
+@media (max-width: 770px)
+  .panelWrap
+    position: absolute
+    top: 0
+    right: 0
+    bottom: 0
+    z-index: 2
+    max-width: 100%
+    background: var(--theme-blok)
+  .panel
+    max-width: 100vw
+
+// Saved items: a name field with Save, then a list with Load and Delete
+.saveRow
+  display: flex
+  align-items: baseline
+  gap: .75rem
+
+// Like the project search: no box, an underline in the type colour and a
+// muted placeholder.
+.saveField
+  flex: 1
+  min-width: 0
+  padding: 0 0 .25rem
+  border: 0
+  border-radius: 0
+  appearance: none
+  background-color: transparent
+  background-image: linear-gradient(currentColor, currentColor)
+  background-repeat: no-repeat
+  background-position: 0 100%
+  background-size: 100% var(--border-hyperlink)
+  color: inherit
+  font: inherit
+  line-height: inherit
+  outline: none
+  &::placeholder
+    color: inherit
+    opacity: var(--theme-muted-opacity)
+
+.savedList
+  display: flex
+  flex-direction: column
+  list-style: none
+
+.savedItem
+  display: flex
+  align-items: center
+  gap: .75rem
+  padding: .375rem 0
+  border-top: 1px solid var(--line)
+
+.savedName
+  flex: 1
+  min-width: 0
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+  font-size: inherit
+
+// The site's form reset sets inputs to display: block, which beats [hidden].
+.fileInput
+  display: none !important
