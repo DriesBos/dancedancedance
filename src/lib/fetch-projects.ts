@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { STORYBLOK_TAG_ALL, STORYBLOK_TAG_PROJECTS } from '@/lib/storyblok-cache';
 import { fetchDraftStoryList, fetchPublishedStoryList } from '@/lib/storyblok-stories';
 import { getStoryVersion } from '@/lib/storyblok-version';
+import { toToolSlug } from '@/lib/tools';
 
 export interface ProjectData {
   slug: string;
@@ -25,6 +26,8 @@ export interface ProjectData {
    */
   thumbnail_slides?: { filename: string; alt?: string }[];
   external_link?: { cached_url: string };
+  /** Set for a tool: the row opens /tools/<tool> instead of a project page. */
+  tool?: string;
   // Only set in local draft mode, for stories that have never been published.
   draft?: boolean;
 }
@@ -44,6 +47,7 @@ type StoryblokProjectStory = {
     thumbnail_video?: string;
     thumbnail_slides?: { filename?: string | null; alt?: string }[];
     external_link?: ProjectData['external_link'];
+    tool?: string;
   };
 };
 
@@ -70,6 +74,7 @@ const toProjectData = (story: StoryblokProjectStory, version: 'draft' | 'publish
     ? { thumbnail_video: story.content.thumbnail_video.trim() }
     : {}),
   external_link: story.content.external_link,
+  ...(toToolSlug(story.content.tool) ? { tool: toToolSlug(story.content.tool) } : {}),
   ...(version === 'draft' && !story.published_at ? { draft: true } : {}),
 });
 
@@ -110,7 +115,8 @@ export async function fetchProjectData(): Promise<ProjectData[]> {
 export async function fetchProjectSlugs(): Promise<ProjectSlugData[]> {
   const projects = await fetchProjectData();
 
-  return projects.map(({ slug, external_link }) => ({
+  // Tools have no project page, so they stay out of previous/next.
+  return projects.filter((project) => !project.tool).map(({ slug, external_link }) => ({
     slug,
     external_link,
   }));

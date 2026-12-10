@@ -8,10 +8,10 @@ import Row from './Row';
 import NewMarker from './NewMarker';
 import IconLinkOutside from './Icons/IconLinkOutside';
 import BlokSidePanels from './BlokSidePanels/BlokSidePanels';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
 import BlurImage from '@/components/BlurImage';
 import type { ProjectData } from '@/lib/fetch-projects';
+import { toolPath } from '@/lib/tools';
 import { getSafeExternalHref } from '@/lib/safe-url';
 import {
   parseStoryblokImageDimensions,
@@ -26,8 +26,12 @@ interface Props {
   category?: string[];
   thumbnail?: ProjectData['thumbnail'];
   thumbnailPriority?: boolean;
+  // Mux playback id of the hover video; on phones it plays over the thumbnail.
+  thumbnailVideo?: string;
   stackTimelineItem?: boolean;
   external_link?: { cached_url: string };
+  // A tool: the row opens the tool page instead of a project page.
+  tool?: string;
   // Unpublished story, only shown in local draft mode.
   draft?: boolean;
   onProjectHover?: () => void;
@@ -54,6 +58,69 @@ const useIsNewProject = (year?: string) => {
   return isNew;
 };
 
+/**
+ * The row's hover video, played muted over its thumbnail where the list shows
+ * thumbnails inline (portrait touch screens). It only loads near the
+ * viewport, pauses off screen, and stays off for reduced motion.
+ */
+const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const inline = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    const sync = () => {
+      if (!inline.matches || reduced.matches) {
+        video.pause();
+        return;
+      }
+      if (visible) {
+        setSrc(`https://stream.mux.com/${playbackId}/highest.mp4`);
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        sync();
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(video);
+    inline.addEventListener('change', sync);
+    reduced.addEventListener('change', sync);
+    return () => {
+      observer.disconnect();
+      inline.removeEventListener('change', sync);
+      reduced.removeEventListener('change', sync);
+    };
+  }, [playbackId]);
+
+  // Play once the source is set (the effect above runs before it is).
+  useEffect(() => {
+    if (src) videoRef.current?.play().catch(() => {});
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      className={styles.projectThumbnailVideo}
+      src={src ?? undefined}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
+  );
+};
+
 const BlokProject = ({
   slug,
   year,
@@ -61,8 +128,10 @@ const BlokProject = ({
   category,
   thumbnail,
   thumbnailPriority = false,
+  thumbnailVideo,
   stackTimelineItem = false,
   external_link,
+  tool,
   draft = false,
   onProjectHover,
   onProjectLeave,
@@ -72,7 +141,7 @@ const BlokProject = ({
   const router = useRouter();
   const isNew = useIsNewProject(year);
   const hasPrefetchedRef = useRef(false);
-  const href = slug ? `/projects/${slug}` : null;
+  const href = tool ? toolPath(tool) : slug ? `/projects/${slug}` : null;
   const externalHref = getSafeExternalHref(external_link?.cached_url);
   const projectLabel = title || 'project';
   const thumbnailDimensions = thumbnail?.filename
@@ -104,13 +173,12 @@ const BlokProject = ({
       onMouseLeave={onProjectLeave}
       onTouchStart={prefetchProject}
     >
-      <GrainyGradient variant="blok" />
       {stackTimelineItem ? <BlokSidePanels /> : null}
       {href && (
         <Link
           href={href}
           className={`${styles.cardLink} cursorInteract`}
-          aria-label={`View ${projectLabel}`}
+          aria-label={tool ? `Open the ${projectLabel} tool` : `View ${projectLabel}`}
           // Prefetched on hover, touch and focus instead (prefetchProject);
           // viewport prefetch fetched every visible project on page load.
           prefetch={false}
@@ -135,10 +203,10 @@ const BlokProject = ({
             // The first thumbnail is the mobile LCP image.
             fetchPriority={thumbnailPriority ? 'high' : undefined}
           />
+          {thumbnailVideo ? <ThumbnailVideo playbackId={thumbnailVideo} /> : null}
         </div>
       ) : null}
       <Row>
-        <GrainyGradient variant="blok" className={styles.grainyInRow} />
         <div className="column column-Left">
           {displayYear && (
             <div className="column column-Year">

@@ -17,6 +17,20 @@
   width: 100%
   height: auto
 
+// Covers the image exactly (inside the same padding); the image shows until
+// the first frame is ready.
+.projectThumbnailVideo
+  position: absolute
+  inset: var(--spacing-side-image) var(--spacing-side-image) 0
+  width: calc(100% - 2 * var(--spacing-side-image))
+  height: calc(100% - var(--spacing-side-image))
+  object-fit: cover
+  pointer-events: none
+
+.projectThumbnailFirst .projectThumbnailVideo
+  top: 0
+  height: 100%
+
 // Local draft mode: everything in an unpublished project's row is muted.
 .projectDraft
   :global(.row)
@@ -59,7 +73,3 @@
   &:focus-visible
     outline: var(--border-width) solid currentColor
     outline-offset: calc(0px - var(--border-width))
-
-// Grain inside the row sits under the columns (z-index 1).
-.card .grainyInRow
-  z-index: 0
