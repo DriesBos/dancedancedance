@@ -61,7 +61,7 @@ const useIsNewProject = (year?: string) => {
 /**
  * The row's hover video, played muted over its thumbnail where the list shows
  * thumbnails inline (portrait touch screens). It only loads near the
- * viewport, pauses off screen, and stays off for reduced motion.
+ * viewport, and pauses off screen.
  */
 const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -71,10 +71,9 @@ const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
     const video = videoRef.current;
     if (!video) return;
     const inline = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     const sync = () => {
-      if (!inline.matches || reduced.matches) {
+      if (!inline.matches) {
         video.pause();
         return;
       }
@@ -94,11 +93,9 @@ const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
     );
     observer.observe(video);
     inline.addEventListener('change', sync);
-    reduced.addEventListener('change', sync);
     return () => {
       observer.disconnect();
       inline.removeEventListener('change', sync);
-      reduced.removeEventListener('change', sync);
     };
   }, [playbackId]);
 
