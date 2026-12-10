@@ -83,9 +83,10 @@ main
   height: calc-size(auto)
   max-height: auto
   max-height: calc-size(auto)
-  transition: max-width var(--transition-layout), height var(--transition-layout), max-height var(--transition-layout), transform var(--transition-layout)
+  // padding-top: --safe-top grows by the fullscreen gap; eased with the layout.
+  transition: max-width var(--transition-layout), height var(--transition-layout), max-height var(--transition-layout), transform var(--transition-layout), padding-top var(--transition-layout)
   // Safe envs
-  padding-top: env(safe-area-inset-top)
+  padding-top: var(--safe-top)
   padding-right: env(safe-area-inset-right)
   padding-left: env(safe-area-inset-left)
   & > .blok

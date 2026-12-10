@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   COLORS,
   LIGHT_ICON_COLORS,
@@ -36,16 +36,49 @@ const NewMarker = ({ className }: { className?: string }) => {
     LETTERS.map(() => undefined),
   );
 
+  const markerRef = useRef<HTMLElement | null>(null);
+
+  // Only tick while the marker is on screen and the tab is visible: each
+  // step is a React re-render every 180ms.
   useEffect(() => {
     setBursts(LETTERS.map(randomBurst));
-    const interval = window.setInterval(() => {
-      setBursts((previous) => [randomBurst(), ...previous.slice(0, -1)]);
-    }, STEP_MS);
-    return () => window.clearInterval(interval);
+
+    let interval: number | null = null;
+    let onScreen = typeof IntersectionObserver !== 'function';
+
+    const sync = () => {
+      const shouldRun = onScreen && !document.hidden;
+      if (shouldRun && interval === null) {
+        interval = window.setInterval(() => {
+          setBursts((previous) => [randomBurst(), ...previous.slice(0, -1)]);
+        }, STEP_MS);
+      } else if (!shouldRun && interval !== null) {
+        window.clearInterval(interval);
+        interval = null;
+      }
+    };
+
+    const marker = markerRef.current;
+    const observer =
+      marker && typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(([entry]) => {
+            onScreen = entry?.isIntersecting ?? false;
+            sync();
+          })
+        : null;
+    if (marker) observer?.observe(marker);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      if (interval !== null) window.clearInterval(interval);
+    };
   }, []);
 
   return (
-    <sup className={className}>
+    <sup ref={markerRef} className={className}>
       <span className="visuallyHidden">new</span>
       <span aria-hidden="true">
         {LETTERS.map((letter, index) => {

@@ -17,7 +17,9 @@
   perspective-origin: var(--panel-perspective-origin)
   // For the blok's own entrance animation, not the stack timeline
   opacity: 0
-  transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration)
+  // perspective-origin eases only on the header and the first blok, the two
+  // panels visible through the fullscreen toggle (BlokHead.module, _base).
+  transition: padding-top var(--theme-transition), background var(--theme-transition)
   &.inactive
     display: none
   &-Head
@@ -227,6 +229,9 @@
           &[data-active='false']
             pointer-events: none
             opacity: 0
+        // The row's last icon meets the viewport edge.
+        & > .icon:last-child
+          padding-right: var(--spacing-icons-edge)
 
   button.column
     appearance: none

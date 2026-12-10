@@ -24,6 +24,8 @@
   bottom: 0
   :global(.icon)
     padding: var(--spacing-base) var(--spacing-icons)
+    &:last-child
+      padding-right: var(--spacing-icons-edge)
     svg
       transition: transform var(--transition-button)
   @media (hover: hover)

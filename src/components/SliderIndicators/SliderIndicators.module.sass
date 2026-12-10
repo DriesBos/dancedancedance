@@ -10,7 +10,9 @@
   &_Item
     width: 1.5px
     height: 1ex
+    color: var(--theme-type-muted)
     background: currentColor
-    transition: height 0.33s ease
+    transition: height 0.33s ease, color 0.33s ease
     &[data-active='true']
       height: 100%
+      color: var(--theme-type)

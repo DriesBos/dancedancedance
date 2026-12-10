@@ -1,7 +1,7 @@
 .blokHeadFrame
   position: sticky
   left: 0
-  top: env(safe-area-inset-top, 0px)
+  top: var(--safe-top)
   width: 100%
   height: var(--blok-height)
   z-index: 3
@@ -17,14 +17,34 @@
   // `top`: Safari applies sticky offsets outside CSS transitions.
   :global(body[data-fullscreen='true']) &
     top: calc(-1 * (var(--blok-height) + var(--border-width)))
+    // Only the inner header takes taps: the empty frame stays pinned while
+    // the inner slides out, and must not block the content below it.
+    pointer-events: none
+    .blokHead
+      pointer-events: auto
     &[data-head='hidden'], &[data-head='shown']
-      top: env(safe-area-inset-top, 0px)
+      top: var(--safe-top)
     &[data-head='hidden'] .blokHead
       transform: translateY(-100%)
+      pointer-events: none
   :global(body[data-fullscreen='false'][data-header-intro-visible='true'] main[data-stack-timeline-ready='true']) & .blokHead
     transform: translateY(-100%)
-  :global(.side_Top)
+  // The 3D top panel is the hover zone on desktop; invisible in fullscreen,
+  // so it takes no taps there.
+  :global(body[data-fullscreen='false']) & :global(.side_Top)
     pointer-events: auto
+  // /tools and the tool pages: the header stays in the flow, in fullscreen
+  // and normal view, and scrolls away with the page instead of pinning or
+  // sliding back in over a tool (BlokHeadBehavior keeps it parked there).
+  // `&[data-head]` outweighs the fullscreen hidden/shown `top` above.
+  :global(body[data-page='tools']) &,
+  :global(body[data-page='tools']) &[data-head]
+    position: relative
+    top: auto
+
+// Fullscreen only, see `.blokHead` below.
+.headBorder
+  display: none
 
 .blokHead
   position: absolute
@@ -46,18 +66,32 @@
     // Borders and the overhang (left/right) hold through the fullscreen expand
     // and snap off at its end (see global/_state.sass).
     // Slide duration must match HEAD_SLIDE_MS in BlokHeadBehavior.
-    transition: transform .5s cubic-bezier(.16, 1, .3, 1), background var(--theme-transition), perspective-origin var(--transition-layout-duration), border-color 0s linear var(--transition-layout-duration), border-width 0s linear var(--transition-layout-duration), left 0s linear var(--transition-layout-duration), right 0s linear var(--transition-layout-duration)
-    // Scroll-scrubbed bottom border. Sits where the real (transparent in
-    // fullscreen) bottom border is; `--head-border` 0..1 set by BlokHeadBehavior.
-    &::after
+    transition: transform .3s cubic-bezier(.16, 1, .3, 1), background var(--theme-transition), perspective-origin var(--transition-layout-duration), border-color 0s linear var(--transition-layout-duration), border-width 0s linear var(--transition-layout-duration), left 0s linear var(--transition-layout-duration), right 0s linear var(--transition-layout-duration)
+    // Covers the fullscreen gap between the status bar and the pinned header
+    // (see --safe-top in vars.sass), so content doesn't scroll through it.
+    &::before
       content: ''
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 100%
+      height: calc(var(--safe-top) - env(safe-area-inset-top, 0px))
+      background: var(--theme-blok-head)
+      transition: background var(--theme-transition)
+      pointer-events: none
+    // Scroll-scrubbed bottom border. Sits where the real (transparent in
+    // fullscreen) bottom border is. BlokHeadBehavior scrubs its opacity
+    // directly: a real element, so no inherited custom property has to
+    // restyle the whole header on every scroll frame.
+    .headBorder
+      display: block
       position: absolute
       left: 0
       right: 0
       bottom: calc(0px - var(--border-width))
       height: var(--border-width)
       background: currentColor
-      opacity: var(--head-border, 0)
+      opacity: 0
       pointer-events: none
       z-index: 3
 

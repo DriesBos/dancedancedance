@@ -17,7 +17,6 @@
   --theme-blok-sidepanel: hsla(48, 10%, 86%, 1)
   --theme-blok-sidepanel-head: var(--theme-blok-sidepanel)
   --theme-blok-sidepanel-footer: var(--theme-blok-sidepanel)
-  --theme-bg-gradient: 0
   --theme-type: hsla(20, 100%, 01%, 1)
   --theme-type-muted: rgba(5, 2, 0, 0.35)
   --theme-type-support: #339A62
@@ -42,6 +41,9 @@
 
   // Sizing
   --icon-size: 1.1363636364rem
+  // The tool drawer's closed bar on phones: a 44 px icon row, its padding and
+  // the top line (the home-bar safe area comes on top).
+  --tool-strip: calc(2.75rem + .875rem + var(--border-width))
   --border-width: 2px
   --border-hyperlink: 1.5px
   --blok-padding: 1.25rem
@@ -55,7 +57,12 @@
   --spacing-side-image: var(--spacing-side)
   --spacing-base: 1.25rem
   --spacing-icons: 1.25rem
+  // Outer (right) padding of the last icon in a row, where it meets the
+  // viewport edge on mobile: keeps it out of Safari's edge-swipe zone.
+  --spacing-icons-edge: var(--spacing-icons)
   --spacing-half: 0.625rem
+  // Top safe area. Fullscreen adds a gap below it (body[data-fullscreen='true']).
+  --safe-top: env(safe-area-inset-top, 0px)
   // 124px panel height + blok height + desired margin
   --spacing-containerTopDistance: 0
   @media (max-width: 770px)
@@ -65,6 +72,7 @@
     --border-hyperlink: 1px
   @media (max-width: 450px)
     --spacing-icons: 0.75rem
+    --spacing-icons-edge: 1rem
 
   // Transition
   --transition-button: .33s ease
@@ -102,7 +110,6 @@ body[data-theme='DARK']
   --theme-type-muted: rgba(255, 255, 255, 0.5)
   --theme-type-support: #339A62
   --theme-muted-opacity: .5
-  --theme-bg-gradient: 0
 
 body[data-theme='NIGHT']
   --theme-bg: black
@@ -120,3 +127,7 @@ body[data-theme='NIGHT']
 
 body[data-fullscreen='true']
   --theme-blok-head: var(--theme-blok)
+  // The pinned header sits a little below the status bar, clear of iOS's
+  // top-edge gestures (tap to scroll up, Control Center). min() keeps the gap
+  // at 0 where there is no inset (desktop), so only notched phones change.
+  --safe-top: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), .5rem))
