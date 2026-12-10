@@ -8,5 +8,26 @@
   display: flex
   height: clamp(30rem, 78vh, 60rem)
   min-height: 0
+  // Phones: header, tool and the panel drawer's title row (--tool-strip, at
+  // the bottom of the screen) fill the screen together, with the header at
+  // the top. The tool's bottom line lies under the row's top line.
   @media (max-width: 770px)
-    height: auto
+    height: calc(100svh - var(--safe-top) - var(--blok-height) - var(--tool-strip) - env(safe-area-inset-bottom))
+
+// Site fullscreen drops the blok borders; a tool keeps its top and bottom
+// line, so it stays framed against the header and the footer. Bloks overlap
+// their neighbours by one border, which here would hide both lines under
+// the header and the footer, so the tool blok steps clear of them. It also
+// fills exactly the screen under the header.
+// `.page-Tool >` outweighs the global fullscreen rules in _state and _base.
+:global(body[data-fullscreen='true']) :global(.page-Tool) > .blok
+  margin-top: 0
+  margin-bottom: var(--border-width)
+  border-top-color: currentColor
+  border-bottom-color: currentColor
+  .body
+    // Header (--blok-height, less the one border it overlaps the page by)
+    // plus this blok's two borders.
+    height: calc(100svh - var(--safe-top) - var(--blok-height) - var(--border-width))
+    @media (max-width: 770px)
+      height: calc(100svh - var(--safe-top) - var(--blok-height) - var(--tool-strip) - env(safe-area-inset-bottom))

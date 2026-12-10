@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import styles from './BlokTool.module.sass';
 
@@ -11,7 +10,6 @@ import styles from './BlokTool.module.sass';
 const BlokTool = ({ title, children }: { title: string; children: ReactNode }) => (
   <div className="page page-General page-Tool">
     <section className={`blok blok-Animate ${styles.blok}`} aria-label={title}>
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <div className={styles.body}>{children}</div>
     </section>

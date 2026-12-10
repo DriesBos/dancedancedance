@@ -43,6 +43,12 @@ export type ColorBurstOptions = {
   border: number;
   /** Letter to number map for swaps. */
   replacements: Record<string, string>;
+  /**
+   * Optional: an element's centre on screen, from the caller's own cache.
+   * Without it the engine measures every element it is given, each frame,
+   * which is fine for a few hundred letters but not for a long text.
+   */
+  locate?: (element: HTMLElement) => { x: number; y: number };
 };
 
 export const DEFAULT_OPTIONS: ColorBurstOptions = {
@@ -79,6 +85,8 @@ export type ColorBurst = {
   ) => void;
   /** A wave over all `characters`, one after another, as the timed bursts do. */
   burst: (characters: HTMLElement[], options?: { duration?: number; stagger?: number }) => void;
+  /** True while a wave from `burst` is still running. */
+  isBursting: () => boolean;
   /** Stops every burst and puts the letters back. */
   restoreAll: () => void;
   destroy: () => void;
@@ -87,7 +95,9 @@ export type ColorBurst = {
 const restoreCharacterContent = (character: HTMLElement) => {
   const original = character.dataset.colorBurstOriginal;
   if (original !== undefined) {
-    character.textContent = original;
+    // Writing the same text still replaces the text node and lays out the
+    // whole block again; in a long text that is most of a frame.
+    if (character.textContent !== original) character.textContent = original;
     delete character.dataset.colorBurstOriginal;
   }
 };
@@ -97,6 +107,11 @@ const restoreCharacter = (character: HTMLElement) => {
   delete character.dataset.colorBurstBaseColor;
   delete character.dataset.colorBurstBorder;
   character.style.removeProperty('color');
+};
+
+const measure = (element: HTMLElement) => {
+  const bounds = element.getBoundingClientRect();
+  return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
 };
 
 const pick = (colors: readonly string[]) =>
@@ -223,11 +238,10 @@ export function createColorBurst(initial: Partial<ColorBurstOptions> = {}): Colo
   ) => {
     if (!flow || options.satellites < 1) return [];
     const flowBounds = flow.getBoundingClientRect();
+    const locate = options.locate ?? measure;
     const flowCharacters = characters.filter((character) => {
       if (!flow.contains(character)) return false;
-      const bounds = character.getBoundingClientRect();
-      const centerX = bounds.left + bounds.width / 2;
-      const centerY = bounds.top + bounds.height / 2;
+      const { x: centerX, y: centerY } = locate(character);
       return (
         centerX >= flowBounds.left &&
         centerX <= flowBounds.right &&
@@ -269,15 +283,14 @@ export function createColorBurst(initial: Partial<ColorBurstOptions> = {}): Colo
     let nearest: HTMLElement | null = null;
     let nearestDistance = Number.POSITIVE_INFINITY;
 
+    const locate = options.locate;
     characters.forEach((character) => {
       const isColorOnly = colorOnly(character);
-      if (!isColorOnly && getComputedStyle(character).visibility === 'hidden') return;
+      // A caller that locates letters itself only hands over visible ones.
+      if (!locate && !isColorOnly && getComputedStyle(character).visibility === 'hidden') return;
 
-      const bounds = character.getBoundingClientRect();
-      const distance = Math.hypot(
-        bounds.left + bounds.width / 2 - pointerX,
-        bounds.top + bounds.height / 2 - pointerY,
-      );
+      const center = (locate ?? measure)(character);
+      const distance = Math.hypot(center.x - pointerX, center.y - pointerY);
       distances.set(character, distance);
 
       if (!isColorOnly) {
@@ -318,7 +331,9 @@ export function createColorBurst(initial: Partial<ColorBurstOptions> = {}): Colo
 
   const burst: ColorBurst['burst'] = (characters, { duration = 0.6, stagger = 0.03 } = {}) => {
     characters
-      .filter((character) => !activeCharacters.has(character))
+      // A letter still in a burst may show its number: reading it now
+      // would keep the number as the letter for good.
+      .filter((character) => !activeCharacters.has(character) && !timedCharacters.has(character))
       .forEach((character, index) => {
         const original = character.textContent ?? '';
         const replacement = replacementFor(original);
@@ -364,6 +379,7 @@ export function createColorBurst(initial: Partial<ColorBurstOptions> = {}): Colo
     },
     update,
     burst,
+    isBursting: () => timedCharacters.size > 0,
     restoreAll,
     destroy: restoreAll,
   };

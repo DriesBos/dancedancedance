@@ -1,3 +1,4 @@
+import { DEFAULT_TEXT } from './defaultText';
 import { COLORS } from './engine';
 
 /**
@@ -7,14 +8,19 @@ import { COLORS } from './engine';
  */
 export type ColorBurstSettings = {
   text: string;
-  /** Size the type to fill the stage. Off: `size` in px, lines wrap. */
-  fit: boolean;
+  /**
+   * paragraph: the site's paragraph size (1rem), the text fills the stage
+   * and runs off the bottom. fit: as large as fits the stage. custom: `size` px.
+   */
+  sizing: Sizing;
   size: number;
   lineHeight: number;
+  /** Longest line, in em of the type size; the block sits in the middle of the stage. */
+  width: number;
   /** Letter spacing in em. */
   tracking: number;
   weight: 'regular' | 'medium';
-  align: 'left' | 'center';
+  align: Align;
   uppercase: boolean;
   background: string;
   color: string;
@@ -31,34 +37,40 @@ export type ColorBurstSettings = {
   linger: number;
   swap: number;
   border: number;
-  /** Seconds between automatic bursts; 0 turns them off. */
-  auto: number;
 };
+
+export type Sizing = 'paragraph' | 'fit' | 'custom';
+export type Align = 'left' | 'center' | 'justify';
+const SIZINGS: readonly Sizing[] = ['paragraph', 'fit', 'custom'];
+const ALIGNS: readonly Align[] = ['left', 'center', 'justify'];
 
 export type NumberKey = {
   [K in keyof ColorBurstSettings]: ColorBurstSettings[K] extends number ? K : never;
 }[keyof ColorBurstSettings];
 
 export const COLORBURST_DEFAULTS: ColorBurstSettings = {
-  text: 'Dance\ndance\ndance',
-  fit: true,
-  size: 160,
-  lineHeight: 1,
-  tracking: -0.02,
+  text: DEFAULT_TEXT,
+  sizing: 'paragraph',
+  size: 20,
+  // The site's paragraphs: --line-height 1.45, no extra tracking.
+  lineHeight: 1.45,
+  // About as wide as the about page's first paragraph.
+  width: 23,
+  tracking: 0,
   weight: 'regular',
-  align: 'left',
+  align: 'justify',
   uppercase: false,
   background: '#000000',
   color: '#ffffff',
   palette: [...COLORS].map((color) => color.toLowerCase()),
-  radius: 1.2,
+  // 3.75 em of a 20 px paragraph is the site's 75 px radius.
+  radius: 3.75,
   activation: 0.9,
   satellites: 3,
   hold: 0.45,
   linger: 0.35,
   swap: 0.5,
   border: 0.1,
-  auto: 5,
 };
 
 export const LIMITS: Record<NumberKey, { min: number; max: number; step: number }> = {
@@ -72,10 +84,10 @@ export const LIMITS: Record<NumberKey, { min: number; max: number; step: number 
   linger: { min: 0, max: 1, step: 0.01 },
   swap: { min: 0, max: 1, step: 0.01 },
   border: { min: 0, max: 1, step: 0.01 },
-  auto: { min: 0, max: 30, step: 0.5 },
+  width: { min: 8, max: 120, step: 0.5 },
 };
 
-export const MAX_TEXT = 600;
+export const MAX_TEXT = 20_000;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export const clampNumber = (key: NumberKey, value: number) =>
@@ -92,10 +104,11 @@ export function normalizeSettings(value: unknown): ColorBurstSettings | null {
     if (typeof raw === 'number' && Number.isFinite(raw)) out[key] = clampNumber(key, raw);
   }
   if (typeof input.text === 'string') out.text = input.text.slice(0, MAX_TEXT);
-  if (typeof input.fit === 'boolean') out.fit = input.fit;
+  if (SIZINGS.includes(input.sizing as Sizing)) out.sizing = input.sizing as Sizing;
+  else if (input.fit === true) out.sizing = 'fit';
   if (typeof input.uppercase === 'boolean') out.uppercase = input.uppercase;
   if (input.weight === 'regular' || input.weight === 'medium') out.weight = input.weight;
-  if (input.align === 'left' || input.align === 'center') out.align = input.align;
+  if (ALIGNS.includes(input.align as Align)) out.align = input.align as Align;
   if (typeof input.background === 'string' && HEX.test(input.background)) {
     out.background = input.background.toLowerCase();
   }

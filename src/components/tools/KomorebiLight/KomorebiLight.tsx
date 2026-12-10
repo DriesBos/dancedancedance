@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useHydrated } from '@/components/tools/hooks';
+import { useHydrated, usePanelOpen } from '@/components/tools/hooks';
 import HintCard from '@/components/tools/HintCard/HintCard';
 import { download, downloadName as toolDownloadName } from '@/components/tools/download';
 import {
@@ -40,8 +40,6 @@ const HINTS = komorebiCopy.hints;
 /** Preview pixels per CSS pixel: the light is soft, so half resolution is plenty. */
 const RENDER_SCALE = 0.5;
 const POINTER_EASE = 0.03;
-/** Below this width the panel starts closed and lies over the light. */
-const NARROW = 770;
 
 type PngSize = 'frame' | '1080p' | '4k';
 const PNG_SIZES: { key: PngSize; label: string }[] = [
@@ -89,7 +87,7 @@ export default function KomorebiLight() {
 function KomorebiLightTool() {
   const [settings, setSettings] = useState<KomorebiSettings>(readStored);
   const [playing, setPlaying] = useState(true);
-  const [panelOpen, setPanelOpen] = useState(() => window.innerWidth > NARROW);
+  const [panelOpen, setPanelOpen] = usePanelOpen();
   const [pngSize, setPngSize] = useState<PngSize>('frame');
   const [status, setStatus] = useState('');
   const [saved, setSaved] = useState<SavedLight[]>(readSaved);
@@ -303,7 +301,12 @@ function KomorebiLightTool() {
         {failed ? <p className={styles.notice}>{komorebiCopy.noWebgl}</p> : null}
       </div>
 
-      <ToolPanel title={komorebiCopy.name} open={panelOpen} onOpenChange={setPanelOpen}>
+      <ToolPanel
+        title={komorebiCopy.name}
+        open={panelOpen}
+        onOpenChange={setPanelOpen}
+        onRandomise={() => patch({ seed: Math.floor(Math.random() * 999) + 1 })}
+      >
         <Section title="Light">
           {slider('spotSize', 'Spot size', HINTS.spotSize, times)}
           {slider('softness', 'Softness', HINTS.softness, times)}

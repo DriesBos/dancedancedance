@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 /**
  * ColorBurst Type: the site's colour burst typography as a tool. Type a
- * message, size it and tune the burst; export a PNG or the settings. The
+ * message, size it and tune the burst; export the settings or an AI prompt. The
  * burst is lib/colorBurst/engine.ts, shared with the site.
  */
 export default function ColorBurstTypePage() {
