@@ -8,8 +8,8 @@
   },
   "scripts": {
     "preinstall": "node -e \"if (!/pnpm/.test(process.env.npm_execpath || '')) { console.error('This project uses pnpm. Run: pnpm install'); process.exit(1) }\"",
-    "dev": "next dev --port 6001",
-    "dev:https": "next dev --experimental-https --port 6001",
+    "dev": "next dev --hostname 0.0.0.0 --port 2929",
+    "dev:https": "next dev --experimental-https --port 2929",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

@@ -6,7 +6,7 @@ posted from an elastic queue. Same idea as the Kyo no Kyoto auto poster
 
 ## Use it
 
-1. `pnpm dev`, open <http://localhost:6001/dev/social>.
+1. `pnpm dev`, open <http://localhost:2929/dev/social>.
 2. **Ideas**: one card per project. Pick a template (Carousel, Cover, Grid,
    Text card), a format (4:5, 1:1, 9:16) and a theme, choose and order the
    images, edit the headline, caption, hashtags and alt text. **Approve to

@@ -5,7 +5,7 @@
 //
 //   pnpm social:export                 every approved post
 //   pnpm social:export -- <post id>    one post (queued or not)
-//   SOCIAL_BASE_URL=http://localhost:6001 to point at another server
+//   SOCIAL_BASE_URL=http://localhost:2929 to point at another server
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const BASE_URL = (process.env.SOCIAL_BASE_URL || 'http://localhost:6001').replace(/\/$/, '');
+const BASE_URL = (process.env.SOCIAL_BASE_URL || 'http://localhost:2929').replace(/\/$/, '');
 const AGENT_BROWSER = path.join(ROOT, 'node_modules', '.bin', 'agent-browser');
 const SESSION = `social-export-${process.pid}`;
 const OUT_DIR = path.join(ROOT, 'content', 'social', 'export');

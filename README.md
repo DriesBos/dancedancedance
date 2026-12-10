@@ -9,7 +9,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:6001](http://localhost:6001) with your browser to see the result.
+Open [http://localhost:2929](http://localhost:2929) with your browser to see the result.
+
+On a phone on the same Wi-Fi, open [http://driesmac.local:2929](http://driesmac.local:2929) (the Mac's Bonjour name; `pnpm dev` binds to 0.0.0.0).
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

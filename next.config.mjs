@@ -37,6 +37,9 @@ const nextConfig = {
     max: { stale: 300, revalidate: 31536000, expire: 31536000 },
   },
   devIndicators: false,
+  // `pnpm dev` (bound to 0.0.0.0): lets a phone on the same network load dev assets and HMR
+  // via the Mac's LAN IP or Bonjour name. Dev server only.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.*.*.*', '*.local'],
   experimental: {
     // ~15 KB of CSS in five files blocked first paint (Lighthouse: ~240 ms on
     // mobile). HTML is edge-cached and soft navigations don't refetch it, so
