@@ -185,11 +185,6 @@ body
         & > .blok-Project[data-project-list-stack-item='true']
           border: 0
           transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition)
-  &[data-theme='NIGHT']
-    @media (hover: hover)
-      :where(.blok-Project, .column-Image, a, button):hover .imageItem,
-      .imageItem:hover
-        filter: brightness(.78) contrast(1.04) saturate(.9)
   // Tool pages on phones: the panel drawer's title row sits at the bottom of
   // the screen. In fullscreen, header, tool and row fill the screen and the
   // footer goes; in normal view the page keeps room for the row at its end.

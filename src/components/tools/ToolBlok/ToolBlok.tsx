@@ -32,18 +32,18 @@ export default function ToolBlok({
       <BlokSidePanels />
       <Row>
         {tool.slides?.length ? (
-          <div className={styles.slides}>
-            <ColumnSlider
-              blok={{
-                _uid: `tool-${tool.slug}`,
-                component: 'Column Slider',
-                images: tool.slides.map((slide) => ({ ...slide })),
-                speed: tool.slideSpeed,
-                caption: tool.name,
-              }}
-              imageSizes="100vw"
-            />
-          </div>
+          // A direct child of .row, like the image column, so the shared
+          // column and caption padding rules apply to it too.
+          <ColumnSlider
+            blok={{
+              _uid: `tool-${tool.slug}`,
+              component: 'Column Slider',
+              images: tool.slides.map((slide) => ({ ...slide })),
+              speed: tool.slideSpeed,
+              caption: tool.name,
+            }}
+            imageSizes="100vw"
+          />
         ) : (
           <div className="column column-Image" data-caption="true">
             {tool.video ? (

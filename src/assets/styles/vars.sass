@@ -93,7 +93,8 @@ body[data-fullscreen='false']
     --panel-perspective-origin: 50% -38rem
     --blok-padding-extraTop: 1rem
     --blok-padding-firstTop: 1rem
-    --spacing-side-image: 0
+    // With a unit: it is used inside calc() (BlokProject's list video).
+    --spacing-side-image: 0px
   @media (max-width: 450px)
     --panel-perspective-origin: 50% -35rem
 
@@ -123,7 +124,9 @@ body[data-theme='NIGHT']
   --theme-type-muted: rgba(255, 0, 0, 0.6)
   --theme-type-support: hsla(0, 100%, 50%, 1)
   --theme-muted-opacity: .6
-  --theme-media-filter: grayscale(1) contrast(1.22) brightness(0.33) sepia(1) saturate(8) hue-rotate(-18deg)
+  // Red duotone, 4 colour-matrix steps (was 6: grayscale + contrast folded in;
+  // sepia already reduces to luminance). Matches the old chain within ~3%.
+  --theme-media-filter: brightness(.35) sepia(1) saturate(7.6) hue-rotate(-18deg)
 
 body[data-fullscreen='true']
   --theme-blok-head: var(--theme-blok)

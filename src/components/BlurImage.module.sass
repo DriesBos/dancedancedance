@@ -6,10 +6,10 @@
 
 .blurImage :global(.imageItem)
   opacity: 0
-  transition: opacity 250ms ease-out, filter var(--theme-transition)
+  transition: opacity 250ms ease-out
 
   &[data-loaded]
     opacity: 1
 
   @media (prefers-reduced-motion: reduce)
-    transition: filter var(--theme-transition)
+    transition: none

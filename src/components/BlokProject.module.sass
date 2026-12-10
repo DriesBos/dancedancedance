@@ -7,6 +7,8 @@
     z-index: 1
     padding: var(--spacing-side-image)
     padding-bottom: 0
+    // Safety net: nothing inside (the video) may spill out of the row.
+    overflow: hidden
 
 .projectThumbnailFirst
   @media (orientation: portrait) and (pointer: coarse)
@@ -22,6 +24,8 @@
 .projectThumbnailVideo
   position: absolute
   inset: var(--spacing-side-image) var(--spacing-side-image) 0
+  // --spacing-side-image needs a unit (0px, not 0) or these calcs are invalid
+  // and the video falls back to its full 1440px size.
   width: calc(100% - 2 * var(--spacing-side-image))
   height: calc(100% - var(--spacing-side-image))
   object-fit: cover
