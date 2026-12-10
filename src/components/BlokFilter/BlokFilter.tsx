@@ -2,7 +2,6 @@
 
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import IconArrow from '@/components/Icons/IconArrow';
 import IconChevron from '@/components/Icons/IconChevron';
 import Row from '@/components/Row';
@@ -51,7 +50,6 @@ export default function BlokFilter({
 
   return (
     <div className={`blok blok-Filter blok-Animate ${styles.blokFilter}`}>
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <Row>
         <div className="column column-Left">

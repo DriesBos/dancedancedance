@@ -34,7 +34,7 @@ body
     // resolve from the incoming rule set.
     $border-snap: border-color 0s linear var(--transition-layout-duration), border-width 0s linear var(--transition-layout-duration)
     .blok
-      transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration), $border-snap
+      transition: padding-top var(--theme-transition), background var(--theme-transition), $border-snap
     .page > .blok:first-child
       transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration), $border-snap
     // Header and first-blok top panels stay visible through the expand and
@@ -151,8 +151,6 @@ body
             border-top-width: 0
             border-right-width: 0
             border-left-width: 0
-            & > .grainyGradient
-              display: none
             & > .side_Top
               opacity: 0
             & > .blok-Project[data-project-list-stack-item='true']
@@ -165,15 +163,17 @@ body
         .blok-Footer
           margin-top: 0
         [data-stack-timeline='true']
-          --stack-lift: 0px
           // Reverse order keeps every always-visible top panel behind the
           // preceding blok until that blok lifts away from it.
           z-index: var(--stack-z) !important
-          // GSAP writes `translate: none` inline after the page entry animation.
-          // Keep the stack's independent translate channel authoritative here.
-          translate: 0 var(--stack-lift) !important
+          // The lift itself is written inline as `translate` by
+          // StackTimelineBehavior (inline !important, composite-only).
           transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition)
           will-change: translate
+        // Fullscreen is closing: the bloks resize every frame, so a promoted
+        // layer would be re-rasterised each time. Set by StackTimelineBehavior.
+        &[data-stack-settling='true'] [data-stack-timeline='true']
+          will-change: auto
         [data-stack-timeline='true'] > .side_Top,
         .blok-Footer > .side_Top
           transition: background var(--theme-transition)
@@ -181,12 +181,21 @@ body
     @media (orientation: portrait) and (pointer: coarse)
       .page-General > .blok-ProjectList:has(> .blok-Project[data-project-list-stack-item='true'])
         border: 0
-        transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition), perspective-origin var(--transition-layout-duration)
+        transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition)
         & > .blok-Project[data-project-list-stack-item='true']
           border: 0
-          transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition), perspective-origin var(--transition-layout-duration)
+          transition: padding-top var(--theme-transition), background var(--theme-transition), background-color var(--theme-transition), box-shadow var(--theme-transition)
   &[data-theme='NIGHT']
     @media (hover: hover)
       :where(.blok-Project, .column-Image, a, button):hover .imageItem,
       .imageItem:hover
         filter: brightness(.78) contrast(1.04) saturate(.9)
+  // Tool pages on phones: the panel drawer's title row sits at the bottom of
+  // the screen. In fullscreen, header, tool and row fill the screen and the
+  // footer goes; in normal view the page keeps room for the row at its end.
+  @media (max-width: 770px)
+    &:has(.page-Tool:not([style*='display: none']))
+      &[data-fullscreen='true'] main > .blok-Footer
+        display: none
+      &[data-fullscreen='false'] main
+        padding-bottom: calc(var(--tool-strip) + env(safe-area-inset-bottom))

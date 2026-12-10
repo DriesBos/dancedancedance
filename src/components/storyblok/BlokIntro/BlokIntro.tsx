@@ -1,7 +1,6 @@
 import { SbBlokData, storyblokEditable } from '@storyblok/react/rsc';
 import Link from 'next/link';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import InlineWordSwapText from '@/components/InlineWordSwapText';
 import IconArrow from '@/components/Icons/IconArrow';
 import styles from './BlokIntro.module.sass';
@@ -24,7 +23,6 @@ const BlokIntro = ({ blok }: BlokIntroProps) => {
       className={`blok blok-Intro blok-Animate ${styles.blokIntro} ${styles.blokIntroLink} cursorInteract`}
       {...storyblokEditable(blok)}
     >
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
 
       <div className={`${styles.copy} copy`}>
