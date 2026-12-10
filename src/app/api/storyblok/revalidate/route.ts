@@ -31,9 +31,11 @@ const safeCompare = (a: string, b: string) =>
   timingSafeEqual(hashSecret(a), hashSecret(b));
 
 // Storyblok signs each webhook with the "Webhook secret" set in Settings →
-// Webhooks: `webhook-signature` = hex HMAC-SHA1 of the raw body. Manual calls
-// (curl) can send the secret itself in `x-webhook-secret` instead. The secret
-// is never read from the query string, which would put it in CDN logs.
+// Webhooks: `webhook-signature` = hex HMAC-SHA1 of the raw body. When a
+// signature is sent it is the only thing checked. Plans without a webhook
+// secret field can't sign, so an unsigned request may carry the secret in
+// `?secret=` on the webhook URL (it does show up in request logs), and manual
+// calls (curl) can send it in `x-webhook-secret`.
 const isAuthorized = (
   request: NextRequest,
   rawBody: string,
@@ -47,8 +49,10 @@ const isAuthorized = (
     return safeCompare(signature.trim().toLowerCase(), expected);
   }
 
-  const headerSecret = request.headers.get('x-webhook-secret');
-  return headerSecret ? safeCompare(headerSecret, configuredSecret) : false;
+  const providedSecret =
+    request.headers.get('x-webhook-secret') ??
+    request.nextUrl.searchParams.get('secret');
+  return providedSecret ? safeCompare(providedSecret, configuredSecret) : false;
 };
 
 const extractSlugs = (payload: StoryblokWebhookPayload): string[] => {
