@@ -1,5 +1,12 @@
 // Shared media item (images, slider items, mux videos).
+// .mediaFilter: the theme's media filter (NIGHT duotone) without .imageItem's
+// other styles, for thumbnails and videos that manage their own opacity.
+// No filter transition: animating it re-renders every image and video for
+// each frame of a theme switch, so the duotone swaps instantly instead.
+
+.imageItem,
+.mediaFilter
+  filter: var(--theme-media-filter)
 
 .imageItem
-  filter: var(--theme-media-filter)
-  transition: opacity var(--theme-transition), filter var(--theme-transition)
+  transition: opacity var(--theme-transition)

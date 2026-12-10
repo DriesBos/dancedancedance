@@ -107,7 +107,7 @@ const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
   return (
     <video
       ref={videoRef}
-      className={styles.projectThumbnailVideo}
+      className={`${styles.projectThumbnailVideo} mediaFilter`}
       src={src ?? undefined}
       muted
       loop
@@ -194,7 +194,7 @@ const BlokProject = ({
             width={thumbnailDimensions.width}
             height={thumbnailDimensions.height}
             sizes="(orientation: portrait) and (pointer: coarse) and (max-width: 770px) calc(100vw - 2rem), (orientation: portrait) and (pointer: coarse) 88vw, 1px"
-            className={styles.projectThumbnailImage}
+            className={`${styles.projectThumbnailImage} mediaFilter`}
             quality={70}
             loading={thumbnailPriority ? 'eager' : 'lazy'}
             // The first thumbnail is the mobile LCP image.

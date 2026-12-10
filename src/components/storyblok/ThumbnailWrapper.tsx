@@ -229,7 +229,7 @@ function HoverSlides({ srcs }: { srcs: string[] }) {
           key={src}
           src={src}
           alt=""
-          className={styles.thumbnailSlide}
+          className={`${styles.thumbnailSlide} mediaFilter`}
           data-active={slide === index ? 'true' : 'false'}
           decoding="async"
         />
@@ -522,7 +522,7 @@ export default function ThumbnailWrapper({
               ) : null}
               {thumbnail.video ? (
                 <video
-                  className={styles.thumbnailVideo}
+                  className={`${styles.thumbnailVideo} mediaFilter`}
                   src={thumbnail.video}
                   autoPlay
                   muted
