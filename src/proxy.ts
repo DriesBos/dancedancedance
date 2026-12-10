@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
+import { IS_PREVIEW_BUILD } from '@/lib/site-preview';
 
+// Pages and API routes are rendered by a Netlify function, which netlify.toml
+// [[headers]] do not reach, so they get their headers here. Static files get
+// the same list from netlify.toml. Keep the two in sync.
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -8,6 +12,9 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+// Static policy, no nonce: a per-request nonce would force dynamic rendering
+// and defeat the cacheComponents / CDN caching. 'unsafe-inline' is needed for
+// the inline UI-state script in layout.tsx and Next's inline RSC payloads.
 const CONTENT_SECURITY_POLICY =
   [
     "default-src 'self'",
@@ -26,12 +33,19 @@ const CONTENT_SECURITY_POLICY =
     "manifest-src 'self'",
   ].join('; ');
 
+// Preview builds (PR previews, the develop deploy) can show draft projects and
+// the social studio. Access is limited by Netlify itself (Project visibility →
+// Private for previews, Netlify login required); here they only get noindex.
+// Production builds skip it: IS_PREVIEW_BUILD is inlined as false there.
 export function proxy() {
   const response = NextResponse.next();
 
   response.headers.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     response.headers.set(name, value);
+  }
+  if (IS_PREVIEW_BUILD) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
 
   return response;

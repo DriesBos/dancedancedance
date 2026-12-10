@@ -1,4 +1,3 @@
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import BlokHeadBehavior from './BlokHeadBehavior';
 import BlokHeadRouteContentContainer from './BlokHeadRouteContentContainer';
@@ -19,10 +18,10 @@ const BlokHead = ({ projects }: Props) => (
     data-active="true"
   >
     <div className={styles.blokHead}>
-      <GrainyGradient variant="blok" />
       <BlokHeadBehavior />
       <BlokSidePanels />
       <BlokHeadRouteContentContainer projects={projects} />
+      <div className={styles.headBorder} data-head-border aria-hidden="true" />
     </div>
   </div>
 );

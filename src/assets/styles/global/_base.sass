@@ -1,0 +1,128 @@
+// Element-level and page-shell rules: html/body, focus, main, .page, mux-player.
+// Theme tokens live in ../vars.sass; this file only consumes them.
+
+:root
+  overscroll-behavior: none
+
+// Keyboard focus only; the resets remove mouse/touch focus outlines. :is()
+// lifts specificity to match `input:focus` in form-reset.css.
+:is(a, button, input, select, textarea, [tabindex]):focus-visible
+  outline: var(--border-width) solid currentColor
+  outline-offset: 2px
+
+*
+  cursor: none !important
+  scrollbar-width: none
+  -ms-overflow-style: none
+  @media (hover: none)
+    cursor: auto !important
+  &::-webkit-scrollbar
+    display: none
+
+html, body
+  position: relative
+  width: 100%
+  min-height: 100%
+  touch-action: pan-x pan-y
+
+html
+  scroll-behavior: smooth
+
+body
+  color: var(--theme-type)
+  background: var(--theme-bg)
+  display: flex
+  isolation: isolate
+  justify-content: center
+  align-items: flex-start
+  padding: 0
+  padding-top: var(--spacing-containerTopDistance)
+  min-height: 100vh
+  min-height: 100lvh
+  transition: padding-top var(--transition-layout), padding-bottom var(--transition-layout), color var(--theme-transition), background var(--theme-transition)
+  // Fullscreen State: bloks fill the viewport, so anything that fades in
+  // (route change, footer replay) would flash the general background through.
+  // A fixed layer in the blok colour switches on instantly once the layout
+  // collapse has finished, and off instantly before the margins reopen.
+  &::before
+    content: ''
+    position: fixed
+    inset: 0
+    z-index: -1
+    pointer-events: none
+    background: var(--theme-blok)
+    opacity: 0
+    transition: opacity 0s linear var(--transition-layout-duration), background var(--theme-transition)
+  &[data-fullscreen='true']::before
+    opacity: 1
+  &[data-fullscreen='false']::before
+    transition-delay: 0s
+
+@media (hover: none)
+  body[data-page='projects']
+    touch-action: pan-y
+    overscroll-behavior-x: none
+    overflow-x: clip
+    main, .page, .page-Project
+      touch-action: pan-y
+      overscroll-behavior-x: none
+
+body[data-initializing='true'],
+body[data-initializing='true'] *,
+body[data-initializing='true'] *::before,
+body[data-initializing='true'] *::after
+  transition: none !important
+
+main
+  position: relative
+  display: flex
+  flex-direction: column
+  width: 100%
+  max-width: 100%
+  height: auto
+  height: calc-size(auto)
+  max-height: auto
+  max-height: calc-size(auto)
+  // padding-top: --safe-top grows by the fullscreen gap; eased with the layout.
+  transition: max-width var(--transition-layout), height var(--transition-layout), max-height var(--transition-layout), transform var(--transition-layout), padding-top var(--transition-layout)
+  // Safe envs
+  padding-top: var(--safe-top)
+  padding-right: env(safe-area-inset-right)
+  padding-left: env(safe-area-inset-left)
+  & > .blok
+    margin-top: calc(0px - (#{var(--border-width)}))
+
+.page
+  transition: margin-top var(--transition-layout)
+  display: flex
+  flex-direction: column
+  & > .blok:first-child
+    transition: padding-top var(--theme-transition), background var(--theme-transition), perspective-origin var(--transition-layout-duration)
+  & > .blok
+    margin-top: calc(0px - (#{var(--border-width)}))
+  &-Thumbnail
+    padding: 0 var(--spacing-base)
+
+// Mux Player Styles
+mux-player, .muxPlayer
+  display: block
+  width: 100%
+  position: relative
+
+  // Target the internal video element
+  video
+    position: absolute
+    top: 0
+    left: 0
+    width: 100%
+    height: 100%
+    object-fit: cover
+
+  // Target the poster image
+  img
+    position: absolute
+    top: 0
+    left: 0
+    width: 100%
+    height: 100%
+    object-fit: cover

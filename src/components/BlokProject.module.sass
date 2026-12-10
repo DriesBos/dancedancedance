@@ -17,6 +17,20 @@
   width: 100%
   height: auto
 
+// Covers the image exactly (inside the same padding); the image shows until
+// the first frame is ready.
+.projectThumbnailVideo
+  position: absolute
+  inset: var(--spacing-side-image) var(--spacing-side-image) 0
+  width: calc(100% - 2 * var(--spacing-side-image))
+  height: calc(100% - var(--spacing-side-image))
+  object-fit: cover
+  pointer-events: none
+
+.projectThumbnailFirst .projectThumbnailVideo
+  top: 0
+  height: 100%
+
 // Local draft mode: everything in an unpublished project's row is muted.
 .projectDraft
   :global(.row)
@@ -46,3 +60,16 @@
   &:focus-visible
     outline: var(--border-width) solid currentColor
     outline-offset: 2px
+
+// Full-card link layered under the right column (z-index 3 in global/_blok.sass),
+// so the external link button stays clickable. `.card >` keeps the old global
+// specificity so it doesn't depend on stylesheet order.
+.card > .cardLink
+  position: absolute
+  inset: 0
+  z-index: 2
+  color: inherit
+  text-decoration: none
+  &:focus-visible
+    outline: var(--border-width) solid currentColor
+    outline-offset: calc(0px - var(--border-width))

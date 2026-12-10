@@ -1,8 +1,21 @@
 // The settings panel every tool shares: it slides out to the right and the
-// tool's stage takes the freed space. Colours come from the site theme.
+// tool's stage takes the freed space; on phones it is a drawer from the
+// bottom. Colours come from the site theme.
 $panel-width: 17rem
 
+// The corner toggles are plain icons, like the site header's. The icon keeps
+// its place in line with the panel's padding; the hit area grows around it
+// (to 44px on touch).
+@mixin toggle-vars
+  --toggle-size: 2rem
+  --toggle-gap: calc(var(--spacing-half) / 2)
+  --toggle-count: 2
+  --toggle-inset: calc(var(--spacing-base) + (var(--icon-size) - var(--toggle-size)) / 2)
+  @media (pointer: coarse)
+    --toggle-size: 2.75rem
+
 .panelWrap
+  +toggle-vars
   --line: color-mix(in srgb, var(--theme-type) 14%, transparent)
   --faint: color-mix(in srgb, var(--theme-type) 30%, transparent)
   --pill-width: 2.75rem
@@ -15,6 +28,25 @@ $panel-width: 17rem
   transition: width .3s ease-out
   &[data-open='false']
     width: 0
+  &[data-randomise='true']
+    --toggle-count: 3
+
+// Holds the panel and its fade; on phones it is the drawer.
+.drawer
+  position: relative
+  display: flex
+  flex-direction: column
+  height: 100%
+
+// The drawer's grabber and title-row arrow, phones only.
+.handle,
+.stripToggle
+  display: none
+
+// The panel's controls; ToolPanel makes them inert while the drawer is
+// closed. No box of its own, so the panel's gap still spaces them.
+.content
+  display: contents
 
 // Softens the cut where the panel scrolls past the blok's bottom edge: a
 // little blur and a fade into the blok colour.
@@ -38,33 +70,75 @@ $panel-width: 17rem
   flex-direction: column
   gap: 1.5rem
   width: $panel-width
-  height: 100%
+  flex: 1
+  min-height: 0
   overflow-y: auto
   padding: var(--spacing-base)
   border-left: var(--border-width) solid currentColor
   user-select: text
 
 .panelHeader
+  // Pinned to the top while the panel scrolls; it spans the panel's padding
+  // so content passes underneath, and fades in a bottom border once scrolled.
+  position: sticky
+  top: calc(var(--spacing-base) * -1)
+  z-index: 1
   display: flex
   align-items: center
+  flex-shrink: 0
   min-height: var(--icon-size)
-  padding-right: calc(var(--icon-size) + 1rem)
+  // The negative bottom margin keeps the gap to the first section as before.
+  margin: calc(var(--spacing-base) * -1)
+  padding: var(--spacing-base)
+  // Room for the toggles in the corner.
+  padding-right: calc(var(--toggle-inset) + (var(--toggle-size) + var(--toggle-gap)) * var(--toggle-count))
+  background: var(--theme-blok)
+  border-bottom: var(--border-width) solid transparent
+  transition: border-color var(--transition-button)
+  &[data-scrolled='true']
+    border-bottom-color: currentColor
 
 .title
   font-size: 1rem
 
-// The panel toggle: the site's list arrow at the header's icon size, in line
-// with the panel's padding, so when open it sits in the panel header's corner.
+// The toggles: the header's icons at the header's icon size, no box.
+.fullscreen,
+.randomise,
 .toggle
+  +toggle-vars
   position: absolute
-  top: var(--spacing-base)
-  right: var(--spacing-base)
+  top: var(--toggle-inset)
   z-index: 2
   display: flex
+  align-items: center
+  justify-content: center
+  width: var(--toggle-size)
+  height: var(--toggle-size)
   color: inherit
+  background: none
+  border: 0
   svg
     width: var(--icon-size)
     height: var(--icon-size)
+
+// The site's fullscreen toggle (like the header icon), left of the panel toggle.
+.fullscreen
+  right: calc(var(--toggle-inset) + var(--toggle-size) + var(--toggle-gap))
+
+// Randomise, when the tool has it, left of the fullscreen toggle.
+.randomise
+  right: calc(var(--toggle-inset) + (var(--toggle-size) + var(--toggle-gap)) * 2)
+  svg
+    transition: transform var(--transition-button)
+  @media (hover: hover)
+    &:hover svg
+      transform: rotate(30deg)
+
+// The panel toggle: the site's list arrow, so when open it sits in the panel
+// header's corner.
+.toggle
+  right: var(--toggle-inset)
+  svg
     transition: transform .3s ease-out
   &[data-open='false'] svg
     transform: rotate(180deg)
@@ -235,18 +309,119 @@ $panel-width: 17rem
   min-height: 1.25rem
   font-size: inherit
 
-// Narrow screens: the panel lies over the tool instead of squeezing it.
+// Narrow screens: the panel is a drawer fixed to the bottom of the screen,
+// over the page (ToolPanel puts it in <body>). Closed, only its title row
+// shows (--tool-strip, which BlokTool keeps free under the stage): grabber,
+// title, randomise and the arrow. Open, it snaps to a quarter,
+// half, three quarters or all of its full height (just under the site
+// header), half by default. The grabber and the title row drag it. The
+// cover lets touches through.
 @media (max-width: 770px)
-  .panelWrap
+  .panelWrap,
+  .panelWrap[data-open='false']
+    position: fixed
+    inset: 0
+    // Over the page and its footer; under the hint and help cards (9998).
+    z-index: 1000
+    width: auto
+    overflow: visible
+    transition: none
+    pointer-events: none
+    color: var(--theme-type)
+  .panelWrap:not([data-mounted])
+    display: none
+  .panelWrap[data-open='false']
+    .fade
+      opacity: 0
+  .drawer
+    --drawer-max: calc(100svh - var(--safe-top) - var(--blok-height))
     position: absolute
-    top: 0
     right: 0
     bottom: 0
-    z-index: 2
-    max-width: 100%
+    left: 0
+    // Open: --snap (a share of the full height, set by ToolPanel). Closed:
+    // just the title row. Only the height moves, so every open, close and
+    // snap eases from what is on screen; while a finger drags, ToolPanel
+    // sets the height itself and the easing is off.
+    height: calc(var(--drawer-max) * var(--snap, .5))
+    min-height: calc(var(--tool-strip) + env(safe-area-inset-bottom))
+    max-height: var(--drawer-max)
     background: var(--theme-blok)
+    border-top: var(--border-width) solid currentColor
+    pointer-events: auto
+    transition: height var(--theme-transition)
+    &[data-dragging='true']
+      transition: none
+  .panelWrap[data-open='false'] .drawer
+    height: calc(var(--tool-strip) + env(safe-area-inset-bottom))
+    .panel
+      overflow: hidden
+  // The grabber: a 36 × 2 px line in the type colour (the blok lines'
+  // colour), square ended, 6 px under the top edge, in a 44 px wide, 24 px
+  // tall hit area; the title row under it drags as well.
+  .handle
+    position: absolute
+    top: 0
+    left: 50%
+    z-index: 2
+    display: flex
+    justify-content: center
+    width: 2.75rem
+    height: 1.5rem
+    padding-top: 6px
+    transform: translateX(-50%)
+    color: inherit
+    touch-action: none
+    cursor: grab
+    &:active
+      cursor: grabbing
+  .grip
+    width: 36px
+    height: var(--border-width)
+    background: var(--theme-type)
   .panel
-    max-width: 100vw
+    width: 100%
+    padding-bottom: calc(var(--spacing-base) + env(safe-area-inset-bottom))
+    border-left: 0
+    overscroll-behavior: contain
+  // Starts just under the grabber; the buttons set the row's height, so the
+  // title's top lands about 6 px below the grabber.
+  .panelHeader
+    min-height: calc(var(--tool-strip) - var(--border-width))
+    padding-top: .375rem
+    padding-right: var(--spacing-base)
+    padding-bottom: .5rem
+    gap: var(--spacing-half)
+    touch-action: none
+  // A plain icon row, like the site header's: no box, the header's icon
+  // padding between icons, 44 px tall, the last icon in line with the
+  // drawer's padding.
+  .headerButtons
+    display: flex
+    margin-left: auto
+    margin-right: calc(var(--spacing-icons) * -1)
+    .randomise,
+    .stripToggle
+      position: static
+      width: auto
+      height: var(--toggle-size)
+      padding: 0 var(--spacing-icons)
+      background: none
+      border: 0
+  .fade
+    left: 0
+  // The arrow points up to open the drawer and down to close it.
+  .stripToggle
+    display: flex
+    align-items: center
+    color: inherit
+    svg
+      width: var(--icon-size)
+      height: var(--icon-size)
+      transform: rotate(90deg)
+      transition: transform .3s ease-out
+    &[data-open='false'] svg
+      transform: rotate(-90deg)
 
 // Saved items: a name field with Save, then a list with Load and Delete
 .saveRow

@@ -3,12 +3,19 @@
   color: inherit
   text-decoration: none
 
-// 4:3 slides: at full width they would get taller than the screen, so they
-// keep to 70% of its height.
+// Slides fill the blok's width like the other previews, at their own 4:3.
 .slides
   display: flex
   flex: 1
   min-width: 0
   > :global(.column)
     width: 100%
-    max-width: min(100%, 70svh * 4 / 3)
+
+// Tool names read as text, not as image captions: the normal type colour and
+// size. Scoped through .row .column to outrank the global
+// `.blok .row .column-Caption` rule in _blok.sass.
+.blok :global(.row .column .column-Caption)
+  color: inherit
+  font-size: inherit
+  letter-spacing: inherit
+  line-height: inherit

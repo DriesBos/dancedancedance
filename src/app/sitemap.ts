@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-url';
 import { fetchPublishedStoryList } from '@/lib/storyblok-stories';
-import { TOOLS, toolPath } from '@/lib/tools';
+import { TOOLS, toToolSlug, toolPath } from '@/lib/tools';
 
 type StoryblokStoryListItem = {
   slug?: string;
@@ -9,6 +9,7 @@ type StoryblokStoryListItem = {
   is_folder?: boolean;
   published_at?: string;
   updated_at?: string;
+  content?: { tool?: string };
 };
 
 const getPublishedEntries = async (
@@ -19,7 +20,9 @@ const getPublishedEntries = async (
 
     return stories
       .filter(
-        (story) => !story.is_folder && !!story.slug && story.slug !== 'home',
+        // A project with a tool set only redirects to the tool, listed below.
+        (story) =>
+          !story.is_folder && !!story.slug && story.slug !== 'home' && !toToolSlug(story.content?.tool),
       )
       .map((story) => {
         const path = (story.full_slug || story.slug || '').replace(/^\/+|\/+$/g, '');
@@ -36,14 +39,24 @@ const getPublishedEntries = async (
   }
 };
 
+// The home page lists every project, so it changes whenever one does.
+const getLatestModified = (entries: MetadataRoute.Sitemap) =>
+  entries.reduce<Date | undefined>((latest, entry) => {
+    if (!(entry.lastModified instanceof Date)) return latest;
+    return !latest || entry.lastModified > latest ? entry.lastModified : latest;
+  }, undefined);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
+  const storyEntries = await getPublishedEntries(baseUrl);
+  const homeLastModified = getLatestModified(storyEntries);
 
   return [
     {
       url: baseUrl,
+      ...(homeLastModified ? { lastModified: homeLastModified } : {}),
     },
-    ...(await getPublishedEntries(baseUrl)),
+    ...storyEntries,
     { url: `${baseUrl}/tools` },
     ...TOOLS.map((tool) => ({ url: `${baseUrl}${toolPath(tool.slug)}` })),
   ];

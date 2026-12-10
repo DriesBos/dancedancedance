@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useHydrated, useKeydown } from '@/components/tools/hooks';
+import { useHydrated, useKeydown, usePanelOpen } from '@/components/tools/hooks';
 import HintCard from '@/components/tools/HintCard/HintCard';
+import { randomStep } from '@/components/tools/random';
 import { download, downloadName as toolDownloadName } from '@/components/tools/download';
 import {
   Action,
@@ -73,17 +74,12 @@ const downloadName = (extension: string) => toolDownloadName('tsunagi', extensio
 
 /**
  * Tsunagi Grid (/tools/tsunagi): draw a shape by filling grid cells, soften it
- * with the Corners and Connections sliders, export it. Wide screens only; it
- * fills the blok it sits in.
+ * with the Corners and Connections sliders, export it. It fills the blok it
+ * sits in.
  */
 export default function GridMaker() {
   const hydrated = useHydrated();
-  return (
-    <>
-      <p className={styles.tooNarrow}>{tsunagiCopy.tooNarrow}</p>
-      {hydrated ? <GridMakerTool /> : <div className={styles.tool} aria-hidden="true" />}
-    </>
-  );
+  return hydrated ? <GridMakerTool /> : <div className={styles.tool} aria-hidden="true" />;
 }
 
 function GridMakerTool() {
@@ -99,7 +95,7 @@ function GridMakerTool() {
   const [hover, setHover] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = usePanelOpen();
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -150,6 +146,20 @@ function GridMakerTool() {
       future: [],
     }));
     setDoc((current) => ({ ...current, cells: next }));
+  };
+
+  // A new shape: about two in five cells filled at random (one undo step),
+  // and new corners and connections.
+  const randomise = () => {
+    const next: string[] = [];
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        if (Math.random() < 0.4) next.push(cellKey(col, row));
+      }
+    }
+    commitCells(next);
+    const share = () => randomStep(0, 1, 0.01);
+    patchSettings({ corners: share(), spread: share(), radius: share() });
   };
 
   const undo = () => {
@@ -393,7 +403,7 @@ function GridMakerTool() {
         </svg>
       </div>
 
-      <ToolPanel title={tsunagiCopy.name} open={panelOpen} onOpenChange={setPanelOpen}>
+      <ToolPanel title={tsunagiCopy.name} open={panelOpen} onOpenChange={setPanelOpen} onRandomise={randomise}>
         <Section title="Corners">
           <Slider
             label="Corners" hint={HINTS.corners}

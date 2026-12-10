@@ -5,7 +5,11 @@ on:
   push:
     branches:
       - main
+      - develop
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: netlify-${{ github.event.pull_request.number || github.ref }}
@@ -35,8 +39,47 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # SITE_PREVIEW marks this as a preview build (noindex, social studio).
+      # Netlify's project visibility keeps previews behind a Netlify login.
       - name: Deploy preview
-        run: pnpm --package=netlify-cli@latest dlx netlify deploy --build --alias "pr-${{ github.event.pull_request.number }}" --message "PR ${{ github.event.pull_request.number }} ${{ github.sha }}"
+        env:
+          SITE_PREVIEW: '1'
+        run: pnpm --package=netlify-cli@27.25.0 dlx netlify deploy --build --context deploy-preview --alias "pr-${{ github.event.pull_request.number }}" --message "PR ${{ github.event.pull_request.number }} ${{ github.sha }}"
+
+  # develop → https://develop--<site>.netlify.app, rebuilt on every push. Same
+  # preview protections as PRs, plus draft Storyblok content.
+  deploy-develop:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The preview token is needed by the build (draft pages, project list)
+      # and by the deployed functions (draft pages render per request), so it
+      # goes both into the build env and into --secret-env.
+      - name: Deploy develop
+        env:
+          SITE_PREVIEW: '1'
+          STORYBLOK_USE_DRAFT: 'true'
+          STORYBLOK_PREVIEW_ACCESS_TOKEN: ${{ secrets.STORYBLOK_PREVIEW_ACCESS_TOKEN }}
+        run: pnpm --package=netlify-cli@27.25.0 dlx netlify deploy --build --context branch-deploy --alias develop --message "develop ${{ github.sha }}" --secret-env "STORYBLOK_PREVIEW_ACCESS_TOKEN=$STORYBLOK_PREVIEW_ACCESS_TOKEN"
 
   deploy-production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -62,4 +105,4 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Deploy production
-        run: pnpm --package=netlify-cli@latest dlx netlify deploy --build --prod --message "Production ${{ github.sha }}"
+        run: pnpm --package=netlify-cli@27.25.0 dlx netlify deploy --build --prod --message "Production ${{ github.sha }}"

@@ -1,7 +1,7 @@
 'use client';
 
 import MuxPlayerReact from '@mux/mux-player-react/lazy';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MuxPlayerRefAttributes } from '@mux/mux-player-react';
 import '@/assets/styles/mux-player.css';
 
@@ -22,6 +22,13 @@ export default function MuxPlayer({
   className,
 }: MuxPlayerProps) {
   const playerRef = useRef<MuxPlayerRefAttributes | null>(null);
+  // The lazy wrapper only mounts the real player once it nears the viewport,
+  // so track it in state to run effects when it actually appears.
+  const [player, setPlayer] = useState<MuxPlayerRefAttributes | null>(null);
+  const handlePlayerRef = useCallback((node: MuxPlayerRefAttributes | null) => {
+    playerRef.current = node;
+    setPlayer(node);
+  }, []);
   const [detectedAspectRatio, setDetectedAspectRatio] = useState<string>();
 
   useEffect(() => {
@@ -45,13 +52,43 @@ export default function MuxPlayer({
     return () => player.removeEventListener('loadedmetadata', detectAspectRatio);
   }, [aspectRatio, playbackId]);
 
+  // Autoplaying videos keep decoding after they scroll away. Pause them while
+  // off-screen and resume on return, so only visible videos cost anything.
+  useEffect(() => {
+    if (!player || typeof IntersectionObserver !== 'function') return;
+
+    let pausedByScroll = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (!entry.isIntersecting) {
+          if (!player.paused) {
+            pausedByScroll = true;
+            player.pause();
+          }
+          return;
+        }
+        if (pausedByScroll && !player.ended) {
+          pausedByScroll = false;
+          player.play()?.catch(() => {});
+        }
+      },
+      // Resume a little before the video scrolls into view.
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(player);
+
+    return () => observer.disconnect();
+  }, [player]);
+
   return (
     <MuxPlayerReact
-      ref={playerRef}
+      ref={handlePlayerRef}
       playbackId={playbackId}
       poster={poster}
       placeholder={
-        poster || `https://image.mux.com/${playbackId}/thumbnail.jpg?time=0`
+        // Full-size JPEG was ~90 KB; a 640 px WebP is a fraction of that.
+        poster || `https://image.mux.com/${playbackId}/thumbnail.webp?time=0&width=640`
       }
       loop={loop}
       muted

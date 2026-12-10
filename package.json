@@ -8,14 +8,15 @@
   },
   "scripts": {
     "preinstall": "node -e \"if (!/pnpm/.test(process.env.npm_execpath || '')) { console.error('This project uses pnpm. Run: pnpm install'); process.exit(1) }\"",
-    "dev": "next dev --port 6001",
-    "dev:https": "next dev --experimental-https --port 6001",
+    "dev": "next dev --hostname 0.0.0.0 --port 2929",
+    "dev:https": "next dev --experimental-https --port 2929",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "test:source": "node --test $(find src -name '*.source.test.mjs' -print | sort)",
     "test:render": "node scripts/check-entrance.mjs",
     "typecheck": "tsc --noEmit --pretty false",
+    "social:export": "node scripts/social-export.mjs",
     "check": "pnpm test:source && pnpm lint && pnpm build && pnpm test:render && pnpm typecheck",
     "audit": "pnpm audit --prod --audit-level moderate"
   },

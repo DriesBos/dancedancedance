@@ -5,7 +5,6 @@ import {
 } from '@storyblok/react/rsc';
 import Row from '../Row';
 import BlokSidePanels from '../BlokSidePanels/BlokSidePanels';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 
 type ColumnBehaviour = 'none' | 'hide-first' | 'stack';
 
@@ -41,7 +40,6 @@ const BlokContainer = ({ blok, stackIndex, imagePriority }: BlokProps) => {
       style={{ zIndex: stackIndex }}
       {...storyblokEditable(blok)}
     >
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <Row columnBehaviour={columnBehaviour}>
         {blok.body.map((nestedBlok, index) => (

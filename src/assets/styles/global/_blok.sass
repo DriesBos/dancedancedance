@@ -1,0 +1,327 @@
+// Shared blok system: .blok, .row, .column-* and blok variants that other
+// components, JS hooks (StackTimelineBehavior, ColorBurstTypography) or the
+// body state rules in _state.sass target. Component-only styling belongs in
+// that component's .module.sass instead.
+
+// BLOKS
+.blok
+  // position: sticky
+  position: relative
+  isolation: isolate
+  top: 0
+  display: flex
+  flex-direction: column
+  border: var(--border-width) solid currentColor
+  background: var(--theme-blok)
+  perspective: 1000px
+  perspective-origin: var(--panel-perspective-origin)
+  // For the blok's own entrance animation, not the stack timeline
+  opacity: 0
+  // perspective-origin eases only on the header and the first blok, the two
+  // panels visible through the fullscreen toggle (BlokHead.module, _base).
+  transition: padding-top var(--theme-transition), background var(--theme-transition)
+  &.inactive
+    display: none
+  &-Head
+    .side
+      background: var(--theme-blok-sidepanel-head)
+  &-Footer
+    .side
+      background: var(--theme-blok-sidepanel-footer)
+  .row
+    display: flex
+    flex-direction: row
+    flex-wrap: nowrap
+    & > *:nth-last-child(2):first-child
+      padding-right: calc(var(--spacing-base) / 2)
+    & > *:nth-last-child(2):first-child ~ *
+      padding-left: calc(var(--spacing-base) / 2)
+    @media (max-width: 770px)
+      &:not([data-column-behaviour='stack'])
+        .column-Text[data-display='desktop']
+          display: none
+      &[data-column-behaviour='hide-first']
+        & > div:first-child
+          display: none
+        & > div:not(:first-child)
+          width: 100%
+          padding-left: var(--spacing-side) !important
+          padding-right: var(--spacing-side) !important
+        & > .column-Image:not(:first-child), & > .column-Thumbnail:not(:first-child), & > .column-Video:not(:first-child), & > .column-Slider:not(:first-child)
+          width: 100%
+          padding-left: var(--spacing-side-image) !important
+          padding-right: var(--spacing-side-image) !important
+      &[data-column-behaviour='stack']
+        flex-direction: column
+        & > div
+          width: 100%
+          padding-left: var(--spacing-side) !important
+          padding-right: var(--spacing-side) !important
+        & > .column-Image, & > .column-Thumbnail, & > .column-Video, & > .column-Slider
+          width: 100%
+          padding-left: var(--spacing-side-image) !important
+          padding-right: var(--spacing-side-image) !important
+        & > div:first-child
+          border-bottom: 0px
+          padding-bottom: 0
+    .column
+      text-align: left
+      padding: var(--blok-padding) var(--spacing-side)
+      // For showing unpublished stories
+      &[data-inactive='true']
+        color: var(--theme-type-muted)
+        opacity: 1
+      &-Empty
+        @media (max-width: 770px)
+          display: none
+      &-Title
+        background: transparent
+      &-Project, &-Title, &-Category, &-Empty, &-Text, &-FooterColumn
+        flex: 1 1 0
+        width: 0
+        user-select: none
+      &-Error
+        display: flex
+        flex-direction: column
+        justify-content: center
+        align-items: center
+        height: 33vh
+        width: 100%
+      &-Title, &-Category, &-FooterColumn
+        user-select: none
+      &-Slider
+        position: relative
+        &-Item
+          width: 100%
+      &-Caption
+        color: var(--theme-type-muted)
+        opacity: 1
+        font-size: var(--font-size-caption)
+        letter-spacing: 0.02em
+        line-height: 1.32
+        margin-top: .5rem
+      &-FooterColumn
+        flex-grow: 1
+        display: flex
+        flex-direction: column
+        align-items: flex-start
+        gap: calc(var(--spacing-half) / 2) 
+        width: 100%
+      &-Text
+        min-width: 0 // Ellipsis hack
+        white-space: pre-line // Listens to line breaks in markdown
+        // @media (min-width: 770px)
+        //   text-align: justify
+        &[data-display='desktop']
+          color: var(--theme-type-muted)
+          opacity: 1
+        &[data-display='mobile']
+          @media (min-width: 770px)
+            display: none
+        &[data-color='primary']
+          color: inherit
+          opacity: 1
+        &[data-color='secondary']
+          color: var(--theme-type-muted)
+          opacity: 1
+        p
+          display: block
+        em
+          color: var(--theme-type-muted)
+          opacity: 1
+      &-TextExpandable
+        display: flex
+        flex-direction: column
+        gap: var(--spacing-base)
+        &-More, &-Details
+          color: var(--theme-type-muted)
+          opacity: 1
+        &-Details
+          @media (min-width: 770px)
+            display: none
+      &-Image, &-Thumbnail, &-Video, &-Slider
+        width: 100%
+        padding: var(--spacing-side-image)
+        flex: 1
+        img, video
+          width: 100%
+          height: auto
+          height: calc-size(auto)
+        mux-player
+          width: 100%
+          aspect-ratio: 16 / 9
+          overscroll-behavior: auto
+        &[data-caption-side='true']
+          @media (min-width: 770px)
+            display: flex
+            flex-direction: row
+            align-items: flex-end
+            gap: calc(var(--spacing-base) / 2)
+            min-width: 0
+            .imageItem, mux-player, video
+              flex: 1 1 0%
+              min-width: 0
+              width: auto !important
+            .column-Caption
+              padding: calc(var(--spacing-base) / 2) 0
+              flex: 0 1 9rem
+              max-width: 9rem
+              min-width: 0
+              overflow-wrap: anywhere
+              // min-width: 8rem
+              // flex-shrink: 0
+      &-Slider
+        &-Caption
+          display: flex
+          align-items: last baseline
+          gap: 1rem
+        &-CaptionText
+          flex: 1
+          min-width: 0
+          overflow-wrap: anywhere
+        &-Stack
+          display: grid
+          width: 100%
+          min-width: 0
+        &-ImageWrapper
+          position: relative
+        &-Item
+          grid-area: 1 / 1
+          width: 100%
+          visibility: hidden
+          z-index: 0
+          pointer-events: none
+          &[data-active='true']
+            visibility: visible
+            z-index: 1
+            pointer-events: auto
+      &-Year
+        width: calc(2.9em + var(--spacing-side))
+      &-Icons
+        display: flex
+        justify-content: flex-end
+        align-items: center
+        padding: 0 !important
+        margin: 0
+        &_NextPrev
+          position: relative
+          display: inline-flex
+          user-select: none
+          .projectNumber
+            font-size: 0.66rem
+            color: var(--theme-type-muted)
+            opacity: 1
+            position: absolute
+            top: 0.56rem
+            left: 5.95rem
+            letter-spacing: 0.05em
+            @media (max-width: 770px)
+              top: 0.5rem
+              left: 4.8rem
+            @media (max-width: 450px)
+              top: 0.5rem
+              left: 4.3rem
+        .icon
+          padding: var(--spacing-base) var(--spacing-icons)
+          &:first-child
+            @media (max-width: 770px)
+              padding-left: var(--spacing-half)
+          &[data-active='false']
+            pointer-events: none
+            opacity: 0
+        // The row's last icon meets the viewport edge.
+        & > .icon:last-child
+          padding-right: var(--spacing-icons-edge)
+
+  button.column
+    appearance: none
+    border: 0
+    background: none
+    font: inherit
+    line-height: inherit
+    margin: 0
+    text-align: left
+    cursor: pointer
+
+  // Specific Bloks
+  &-ProjectList
+    position: relative
+    overflow: visible
+    & > .blok
+      border: 0
+    & > .blok + .blok
+      border-top: var(--border-width) solid currentColor
+  &-Filter
+    justify-content: flex-end
+    padding-top: var(--blok-padding-extraTop)
+    .column-Left, .column-Right
+      width: 50%
+      padding: 0 !important
+      display: flex
+      min-width: 0
+    .column-Category
+      padding-left: calc(var(--spacing-base) / 2) !important
+    .icon
+      opacity: 0 !important
+    .mobile
+      color: var(--theme-type-muted)
+      opacity: 1
+  &-Project
+    position: relative
+    opacity: 1
+    color: inherit
+    transition: background-color var(--theme-transition), box-shadow var(--theme-transition)
+    background: var(--theme-blok)
+    @media (hover: hover)
+      &:hover
+        background: var(--theme-blok-hover)
+        .row
+          background: var(--theme-blok-hover)
+    .column-Left, .column-Right
+      width: 50%
+      padding: 0 !important
+      display: flex
+      min-width: 0
+    .column-Icons
+      position: relative
+      z-index: 3
+      pointer-events: none
+      .icon-ExternalLink
+        pointer-events: auto
+      & > div:first-child:not(:last-child)
+        opacity: 0
+      .icon:last-child svg
+        transition: transform var(--transition-button)
+    // The arrow icon ignores pointer events, so the whole card drives its
+    // nudge. Hovering the external link button leaves it still.
+    @media (hover: hover)
+      &:hover:not(:has(.icon-ExternalLink:hover)) .column-Icons .icon:last-child svg
+        transform: translateX(2px)
+    .column-Category
+      padding-left: calc(var(--spacing-base) / 2) !important
+    .row
+      position: relative
+      overflow: hidden
+      border: 0 !important
+      background: var(--theme-blok)
+      transition: background var(--theme-transition)
+      & > .column
+        position: relative
+        z-index: 1
+      // Lift the right column above the card link (z-index 2, BlokProject.module.sass) so the
+      // external link button can be hovered and clicked. The column itself
+      // lets clicks fall through to the card link.
+      & > .column-Right
+        z-index: 3
+        pointer-events: none
+    @media (max-width: 770px)
+      .column-Left
+        width: auto
+        flex: 1 1 auto
+      .column-Right
+        width: auto
+        flex: 0 0 auto
+  // Bloks mobile
+  @media (max-width: 770px)
+    .column-Category
+      display: none

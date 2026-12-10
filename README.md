@@ -9,7 +9,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:6001](http://localhost:6001) with your browser to see the result.
+Open [http://localhost:2929](http://localhost:2929) with your browser to see the result.
+
+On a phone on the same Wi-Fi, open [http://driesmac.local:2929](http://driesmac.local:2929) (the Mac's Bonjour name; `pnpm dev` binds to 0.0.0.0).
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
@@ -35,6 +37,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 This app uses tag-based cache invalidation for Storyblok content.
 
 1. Set `STORYBLOK_REVALIDATE_SECRET` in your environment.
-2. Configure a Storyblok webhook (published/unpublished/deleted) to call:
-   `POST /api/storyblok/revalidate?secret=YOUR_SECRET`
+2. Configure a Storyblok webhook (published/unpublished/deleted) to call
+   `POST /api/storyblok/revalidate`, and set its **Webhook secret** to the same
+   value. Storyblok then signs each call (`webhook-signature`, HMAC-SHA1 of the
+   body). For a manual call, send the secret in an `x-webhook-secret` header.
+   The secret is never accepted as a query parameter.
 3. The webhook route revalidates Storyblok tags and relevant paths, and flushes Storyblok memory cache when available.

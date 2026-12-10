@@ -1,7 +1,6 @@
 import styles from './BlokExperience.module.sass';
 import { SbBlokData, storyblokEditable } from '@storyblok/react/rsc';
 import BlokSidePanels from '../../BlokSidePanels/BlokSidePanels';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
 
 const experienceItems = [
@@ -40,12 +39,11 @@ interface BlokProps {
 const BlokExperience = ({ blok, stackIndex }: BlokProps) => {
   return (
     <div
-      className="blok blok-Exp blok-Animate"
+      className={`blok blok-Exp blok-Animate ${styles.blokExp}`}
       data-stack-item={stackIndex !== undefined ? true : undefined}
       style={{ zIndex: stackIndex }}
       {...storyblokEditable(blok)}
     >
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <div className={styles.blokName}>
         <h2>

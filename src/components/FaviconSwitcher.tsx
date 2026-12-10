@@ -16,6 +16,8 @@ const MIXED_FAVICON_FRAMES: Array<keyof typeof ICON_ABOUT_FRAME_PATHS> = [
 ];
 
 const FAVICON_FRAME_DURATION_MS = 500;
+// Phones show no favicon while the page is open, so don't run the timer there.
+const NO_FAVICON_MEDIA_QUERY = '(pointer: coarse) and (max-width: 770px)';
 
 const getOrCreateFaviconLink = (rel: 'icon' | 'shortcut icon') => {
   const existing = document.querySelector<HTMLLinkElement>(
@@ -48,13 +50,28 @@ export default function FaviconSwitcher() {
   }, [theme]);
 
   useEffect(() => {
-    const unmanagedFavicons = document.querySelectorAll<HTMLLinkElement>(
-      "link[rel='icon']:not([data-favicon-switcher='true']), link[rel='shortcut icon']:not([data-favicon-switcher='true'])",
-    );
-    unmanagedFavicons.forEach((link) => link.remove());
-
     const iconLink = getOrCreateFaviconLink('icon');
     const shortcutLink = getOrCreateFaviconLink('shortcut icon');
+
+    // The metadata icons are <link>s that React owns. Never remove them:
+    // React crashes ("parentNode.removeChild") when it later unmounts a node
+    // that is already gone. Switch them off with media instead, and keep our
+    // links last in <head> so the browser picks them.
+    const silenceUnmanagedFavicons = () => {
+      document
+        .querySelectorAll<HTMLLinkElement>(
+          "link[rel='icon']:not([data-favicon-switcher='true']), link[rel='shortcut icon']:not([data-favicon-switcher='true'])",
+        )
+        .forEach((link) => {
+          if (link.media !== 'not all') link.media = 'not all';
+        });
+      if (document.head.lastElementChild !== shortcutLink) {
+        document.head.append(iconLink, shortcutLink);
+      }
+    };
+    silenceUnmanagedFavicons();
+    const headObserver = new MutationObserver(silenceUnmanagedFavicons);
+    headObserver.observe(document.head, { childList: true });
 
     let frameIndex = 0;
 
@@ -72,6 +89,10 @@ export default function FaviconSwitcher() {
     };
 
     renderFrame();
+    if (window.matchMedia?.(NO_FAVICON_MEDIA_QUERY).matches) {
+      return () => headObserver.disconnect();
+    }
+
     const intervalId = window.setInterval(
       renderFrame,
       FAVICON_FRAME_DURATION_MS,
@@ -79,6 +100,7 @@ export default function FaviconSwitcher() {
 
     return () => {
       window.clearInterval(intervalId);
+      headObserver.disconnect();
     };
   }, [themeColor]);
 

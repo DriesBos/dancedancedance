@@ -5,13 +5,14 @@ import PageTransition from '@/components/PageTransition';
 // panels' opacity. Loading it lazily makes the panels pop in after first paint.
 import StackTimelineBehavior from '@/components/StackTimelineBehavior';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { cacheLife, cacheTag } from 'next/cache';
 import { transformStoryblokImageUrl } from '@/lib/storyblok-image';
 import { fetchPublishedStoryList } from '@/lib/storyblok-stories';
 import { addStoryblokImageBlurs } from '@/lib/storyblok-image-blur';
 import { getStoryblokTagsForSlug } from '@/lib/storyblok-cache';
 import { getStoryVersion } from '@/lib/storyblok-version';
+import { toToolSlug, toolPath } from '@/lib/tools';
 
 const HOME_TITLE = 'Dries Bos — Freelance Creative Developer and Web Designer';
 const HOME_DESCRIPTION =
@@ -26,6 +27,7 @@ type MetadataStory = {
     title?: string;
     description?: string;
     category?: string[];
+    tool?: string;
     thumbnail?: {
       filename?: string;
       alt?: string;
@@ -45,18 +47,20 @@ const buildPageMetadata = ({
   canonical,
   imageUrl = '/og-image.png',
   imageAlt = title,
+  ogType = 'website',
 }: {
   title: string;
   description: string;
   canonical: string;
   imageUrl?: string;
   imageAlt?: string;
+  ogType?: 'website' | 'article';
 }): Metadata => ({
   title,
   description,
   alternates: { canonical },
   openGraph: {
-    type: 'website',
+    type: ogType,
     url: canonical,
     siteName: 'Dries Bos',
     locale: 'en_US',
@@ -213,6 +217,7 @@ export async function generateMetadata({
         canonical,
         imageUrl,
         imageAlt: thumbnail?.alt || title,
+        ogType: 'article',
       });
     }
 
@@ -246,6 +251,9 @@ export default async function Home({ params }: { params: Params }) {
   }
 
   const story = pageData.story as MetadataStory;
+  // A project with a tool set has no page of its own: go straight to the tool.
+  const tool = toToolSlug(story.content?.tool);
+  if (tool) permanentRedirect(toolPath(tool));
   const isHome = !slug || slug.length === 0 || slugPath === 'home';
   const storyTitle = story.content?.title || story.name || 'Dries Bos';
   const pageHeading = isHome

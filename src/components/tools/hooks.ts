@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const noopSubscribe = () => () => {};
 
@@ -30,4 +30,18 @@ export function useKeydown(handler: (event: KeyboardEvent) => void) {
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
   }, []);
+}
+
+/**
+ * The tools' mobile breakpoint, as in their Sass: at this width and below the
+ * settings panel lies over the whole stage instead of next to it.
+ */
+const NARROW_QUERY = '(max-width: 770px)';
+
+/**
+ * Open state for a tool's <ToolPanel>: open on wide screens, closed on narrow
+ * ones so the stage shows first. Browser only, like the tools that use it.
+ */
+export function usePanelOpen() {
+  return useState(() => !window.matchMedia(NARROW_QUERY).matches);
 }

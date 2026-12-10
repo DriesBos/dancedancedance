@@ -5,7 +5,6 @@
  */
 export const tsunagiCopy = {
   name: 'Tsunagi Grid',
-  tooNarrow: 'Tsunagi Grid needs a wider window.',
   status: {
     copied: (what: string) => `${what} copied`,
     copyBlocked: 'Copy was blocked by the browser',

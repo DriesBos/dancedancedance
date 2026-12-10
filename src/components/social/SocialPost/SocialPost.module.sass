@@ -1,0 +1,121 @@
+// Instagram post templates, in pixels at 1080 wide (the export size). The
+// look follows the site's bloks: bordered panels on the page background.
+
+.post
+  --post-pad: 48px
+  --post-gap: 24px
+  --post-border: 3px
+  --post-text: 32px
+  --post-headline: 64px
+  --post-quote: 58px
+  position: relative
+  display: flex
+  flex-direction: column
+  gap: var(--post-gap)
+  padding: var(--post-pad)
+  overflow: hidden
+  background: var(--post-bg)
+  color: var(--post-type)
+  font-size: var(--post-text)
+  line-height: 1.25
+  text-align: left
+  -webkit-font-smoothing: antialiased
+  &[data-theme='light']
+    --post-bg: var(--social-light-bg)
+    --post-blok: var(--social-light-blok)
+    --post-type: var(--social-light-type)
+    --post-muted: var(--social-light-muted)
+  &[data-theme='dark']
+    --post-bg: var(--social-dark-bg)
+    --post-blok: var(--social-dark-blok)
+    --post-type: var(--social-dark-type)
+    --post-muted: var(--social-dark-muted)
+  // Stories: keep text out of the zones Instagram's UI covers.
+  &[data-format='story']
+    padding-top: 220px
+    padding-bottom: 260px
+  &[data-format='square']
+    --post-headline: 56px
+    --post-quote: 50px
+
+.blok
+  position: relative
+  display: flex
+  flex-direction: column
+  min-height: 0
+  border: var(--post-border) solid currentColor
+  background: var(--post-blok)
+  overflow: hidden
+  &[data-grow]
+    flex: 1 1 0
+
+.media
+  display: block
+  flex: 1 1 0
+  width: 100%
+  min-height: 0
+  object-fit: cover
+  &[data-fit='contain']
+    object-fit: contain
+    padding: var(--post-pad)
+  &[data-empty]
+    background: var(--post-bg)
+
+.bar
+  display: flex
+  flex-direction: column
+  gap: 12px
+  padding: 28px 32px 30px
+  border-top: var(--post-border) solid currentColor
+  .blok > &:first-child
+    border-top: 0
+
+.barSmall
+  padding-top: 22px
+  padding-bottom: 24px
+
+.headline
+  font-size: var(--post-headline)
+  line-height: 1.05
+  letter-spacing: -0.01em
+  // Two lines at most; longer titles are cut.
+  display: -webkit-box
+  -webkit-box-orient: vertical
+  -webkit-line-clamp: 2
+  overflow: hidden
+
+.meta
+  display: flex
+  justify-content: space-between
+  gap: 24px
+  color: var(--post-muted)
+  span
+    font-size: var(--post-text)
+    line-height: 1.25
+    white-space: nowrap
+    overflow: hidden
+    text-overflow: ellipsis
+  span:last-child
+    flex-shrink: 0
+
+.grid
+  display: grid
+  flex: 1 1 0
+  min-height: 0
+  grid-template-columns: 1fr 1fr
+  grid-template-rows: 1fr 1fr
+  gap: var(--post-gap)
+
+.textCard
+  justify-content: space-between
+  gap: var(--post-gap)
+  padding: 32px
+
+.quote
+  font-size: var(--post-quote)
+  line-height: 1.15
+  letter-spacing: -0.01em
+  overflow: hidden
+  &[data-length='long']
+    font-size: calc(var(--post-quote) * 0.75)
+    line-height: 1.2

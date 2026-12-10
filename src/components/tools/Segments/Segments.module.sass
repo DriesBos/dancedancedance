@@ -1,0 +1,65 @@
+// Segments inside a tool blok. The drawing keeps its own colours; the panel
+// follows the site theme.
+.tool
+  position: relative
+  display: flex
+  flex: 1
+  min-width: 0
+
+.stage
+  position: relative
+  flex: 1
+  min-width: 0
+  overflow: hidden
+  user-select: none
+
+.canvas
+  position: absolute
+  inset: 0
+  display: block
+  width: 100%
+  height: 100%
+
+.notice
+  position: absolute
+  inset: auto var(--spacing-base) var(--spacing-base)
+  font-size: .75rem
+
+// Background colour with an on/off switch; the colour dims while it's off.
+.switchRow
+  display: flex
+  align-items: center
+  gap: .75rem
+  > label
+    flex: 1
+    min-width: 0
+    transition: opacity .2s
+  &[data-off='true'] > label
+    opacity: .4
+
+.switch
+  position: relative
+  flex-shrink: 0
+  box-sizing: border-box
+  width: 1.75rem
+  height: 1rem
+  padding: 0
+  border: var(--border-width) solid var(--theme-type)
+  border-radius: 10000px
+  background: transparent
+
+// Outlined track with a filled dot: left is off, right is on.
+.knob
+  position: absolute
+  top: 50%
+  left: .15rem
+  width: .5rem
+  height: .5rem
+  border-radius: 50%
+  background: var(--theme-type)
+  transform: translateY(-50%)
+  transition: transform .2s
+  [aria-checked='true'] > &
+    transform: translate(.75rem, -50%)
+  @media (prefers-reduced-motion: reduce)
+    transition: none

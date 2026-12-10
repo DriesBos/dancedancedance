@@ -1,0 +1,11 @@
+// Above the site chrome and the custom cursor (z-index 9999), at 0,0, so
+// the export's screenshot holds the post only.
+.render
+  position: fixed
+  top: 0
+  left: 0
+  z-index: 10000
+
+// Next's dev issues badge would land in the export.
+:global(body):has(.render) :global(nextjs-portal)
+  display: none !important

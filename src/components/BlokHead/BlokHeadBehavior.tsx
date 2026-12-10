@@ -2,15 +2,20 @@
 
 import { useStore } from '@/store/store';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { gsap } from '@/lib/gsap';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Scroll distance (share of the viewport height) before the header hides on
+// the way down, and the smaller one before it returns on the way up, so it
+// has settled before the next tap (iOS drops taps during momentum scroll).
 const SCROLL_DIRECTION_THRESHOLD_RATIO = 0.1;
+const SCROLL_REVEAL_THRESHOLD_RATIO = 0.04;
 // Matches the `.blokHead` transform transition in BlokHead.module.sass.
-const HEAD_SLIDE_MS = 500;
-// Fullscreen only: the bottom border (`.blokHead::after`) fades in between
+const HEAD_SLIDE_MS = 300;
+// Fullscreen only: the bottom border (`.headBorder`) fades in between
 // header height and 20vh of scroll, scrubbed by ScrollTrigger, so it is gone
 // while the in-flow header is still in view.
 const BORDER_FADE_RATIO = 0.2;
@@ -23,6 +28,11 @@ const BlokHeadBehavior = () => {
     headRef.current = document.querySelector<HTMLDivElement>('.blok-AnimateHead');
   }, []);
   const fullscreen = useStore((state) => state.fullscreen);
+  // /tools and the tool pages keep the header in the flow: it never slides
+  // back in on scroll, and its bottom line isn't scrubbed (the tool blok has
+  // its own). See BlokHead.module.sass.
+  const pathname = usePathname() || '/';
+  const staticHead = pathname === '/tools' || pathname.startsWith('/tools/');
   // `active` = hidden. Starts hidden: in fullscreen that is the in-flow state
   // (see BlokHead.module.sass), so the header scrolls away with the content.
   const [active, setActiveState] = useState(true);
@@ -118,13 +128,14 @@ const BlokHeadBehavior = () => {
 
   useEffect(() => {
     const head = headRef.current;
-    if (!head || !fullscreen) return;
+    const border = head?.querySelector<HTMLElement>('[data-head-border]');
+    if (!head || !border || !fullscreen || staticHead) return;
 
     const tween = gsap.fromTo(
-      head,
-      { '--head-border': 0 },
+      border,
+      { opacity: 0 },
       {
-        '--head-border': 1,
+        opacity: 1,
         ease: 'none',
         scrollTrigger: {
           // Fade starts once the in-flow header has fully scrolled out.
@@ -139,9 +150,9 @@ const BlokHeadBehavior = () => {
     return () => {
       tween.scrollTrigger?.kill();
       tween.kill();
-      head.style.removeProperty('--head-border');
+      gsap.set(border, { clearProps: 'opacity' });
     };
-  }, [fullscreen, headRef]);
+  }, [fullscreen, headRef, staticHead]);
 
   useEffect(() => {
     const getMain = () => document.querySelector('main');
@@ -210,6 +221,14 @@ const BlokHeadBehavior = () => {
       const currentScrollY = window.scrollY;
       const scrollOwnsActive = fullscreen || getIsSticky();
 
+      // Static header: always parked, whatever the scroll does.
+      if (staticHead) {
+        scrollActiveRef.current = true;
+        resetScrollDirection(currentScrollY);
+        syncActive();
+        return;
+      }
+
       if (!scrollOwnsActive) {
         scrollActiveRef.current = false;
         resetScrollDirection(currentScrollY);
@@ -219,6 +238,8 @@ const BlokHeadBehavior = () => {
 
       const scrollThreshold =
         window.innerHeight * SCROLL_DIRECTION_THRESHOLD_RATIO;
+      const revealThreshold =
+        window.innerHeight * SCROLL_REVEAL_THRESHOLD_RATIO;
 
       // At the top, hidden and shown coincide (the frame sits at its flow
       // position either way), so reset to hidden here without any movement.
@@ -240,7 +261,7 @@ const BlokHeadBehavior = () => {
       if (scrollingDown && scrollDistance > scrollThreshold) {
         setScrollActive(true);
         scrollStartY = currentScrollY;
-      } else if (!scrollingDown && scrollDistance > scrollThreshold) {
+      } else if (!scrollingDown && scrollDistance > revealThreshold) {
         setScrollActive(false);
         scrollStartY = currentScrollY;
       } else {
@@ -275,7 +296,7 @@ const BlokHeadBehavior = () => {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [fullscreen, getIsSticky, setScrollActive, syncActive]);
+  }, [fullscreen, getIsSticky, setScrollActive, staticHead, syncActive]);
 
   return null;
 };

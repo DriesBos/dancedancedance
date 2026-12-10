@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { getStoryblokApi } from '@/lib/storyblok';
 import {
   STORYBLOK_TAG_ALL,
@@ -24,16 +24,32 @@ type StoryblokWebhookPayload = {
   }>;
 };
 
-const getIncomingSecret = (request: NextRequest): string | null =>
-  request.nextUrl.searchParams.get('secret') ||
-  request.headers.get('x-webhook-secret') ||
-  request.headers.get('x-storyblok-secret');
-
 const hashSecret = (secret: string): Buffer =>
   createHash('sha256').update(secret).digest();
 
-const safeCompareSecret = (incomingSecret: string, configuredSecret: string) =>
-  timingSafeEqual(hashSecret(incomingSecret), hashSecret(configuredSecret));
+const safeCompare = (a: string, b: string) =>
+  timingSafeEqual(hashSecret(a), hashSecret(b));
+
+// Storyblok signs each webhook with the "Webhook secret" set in Settings →
+// Webhooks: `webhook-signature` = hex HMAC-SHA1 of the raw body. Manual calls
+// (curl) can send the secret itself in `x-webhook-secret` instead. The secret
+// is never read from the query string, which would put it in CDN logs.
+const isAuthorized = (
+  request: NextRequest,
+  rawBody: string,
+  configuredSecret: string,
+) => {
+  const signature = request.headers.get('webhook-signature');
+  if (signature) {
+    const expected = createHmac('sha1', configuredSecret)
+      .update(rawBody)
+      .digest('hex');
+    return safeCompare(signature.trim().toLowerCase(), expected);
+  }
+
+  const headerSecret = request.headers.get('x-webhook-secret');
+  return headerSecret ? safeCompare(headerSecret, configuredSecret) : false;
+};
 
 const extractSlugs = (payload: StoryblokWebhookPayload): string[] => {
   const slugs = new Set<string>();
@@ -87,14 +103,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const incomingSecret = getIncomingSecret(request);
-  if (!incomingSecret || !safeCompareSecret(incomingSecret, configuredSecret)) {
+  const rawBody = await request.text();
+  if (!isAuthorized(request, rawBody, configuredSecret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   let payload: StoryblokWebhookPayload = {};
   try {
-    payload = (await request.json()) as StoryblokWebhookPayload;
+    payload = JSON.parse(rawBody) as StoryblokWebhookPayload;
   } catch {
     // Ignore non-JSON payloads and fall back to global invalidation.
   }

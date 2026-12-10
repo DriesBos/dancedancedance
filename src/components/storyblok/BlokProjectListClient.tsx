@@ -8,7 +8,6 @@ import BlokFilter, {
   ProjectSortField,
 } from '../BlokFilter';
 import type { ProjectData } from '@/lib/fetch-projects';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import styles from './BlokProjectListClient.module.sass';
 import ThumbnailWrapper, {
@@ -195,7 +194,6 @@ export default function BlokProjectListClient({
         aria-labelledby={headingId}
       >
         <h2 id={headingId} className="visuallyHidden">Selected work</h2>
-        <GrainyGradient variant="blok" />
         <BlokSidePanels />
         {hasNoSearchResults ? (
           <BlokProject title="No work found.." />
@@ -210,8 +208,10 @@ export default function BlokProjectListClient({
               category={item.category}
               thumbnail={item.thumbnail}
               thumbnailPriority={index === firstThumbnailIndex}
+              thumbnailVideo={item.thumbnail_video}
               stackTimelineItem
               external_link={item.external_link}
+              tool={item.tool}
               activeCategory={pinnedCategory}
               onCategoryClick={handleCategoryClick}
               onProjectHover={() => showProjectThumbnail(item)}

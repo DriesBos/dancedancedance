@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "Dries Bos — Creative Developer",
+  "name": "Dries Bos — Freelance Creative Developer and Web Designer",
   "short_name": "Dries Bos",
   "description": "Dries Bos is an experienced developer and designer crafting award winning interactions. And dependable sidekick for startups and ambitious agencies.",
   "lang": "en",
@@ -29,10 +29,10 @@
   ],
   "shortcuts": [
     {
-      "name": "About",
-      "short_name": "About",
-      "description": "Learn more about Dries Bos",
-      "url": "/about",
+      "name": "Work",
+      "short_name": "Work",
+      "description": "Browse selected work",
+      "url": "/",
       "icons": [
         {
           "src": "/web-app-icon-192.png",
@@ -42,10 +42,23 @@
       ]
     },
     {
-      "name": "Projects",
-      "short_name": "Projects",
-      "description": "Browse selected projects",
-      "url": "/projects",
+      "name": "Tools",
+      "short_name": "Tools",
+      "description": "Explore tools by Dries Bos",
+      "url": "/tools",
+      "icons": [
+        {
+          "src": "/web-app-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "About",
+      "short_name": "About",
+      "description": "Learn more about Dries Bos",
+      "url": "/about",
       "icons": [
         {
           "src": "/web-app-icon-192.png",

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import Row from '@/components/Row';
 import { toolPath, type Tool } from '@/lib/tools';
@@ -30,7 +29,6 @@ export default function ToolBlok({
       // side panel tucks behind the blok before it.
       style={{ zIndex: count - index }}
     >
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <Row>
         {tool.slides?.length ? (
@@ -43,7 +41,7 @@ export default function ToolBlok({
                 speed: tool.slideSpeed,
                 caption: tool.name,
               }}
-              imageSizes="(max-width: 770px) 100vw, 40vw"
+              imageSizes="100vw"
             />
           </div>
         ) : (

@@ -116,7 +116,13 @@ const AppInitializer = () => {
       return;
     }
 
-    applyBodyState(theme, fullscreen, slug);
+    // Read the store, not this render's values: React StrictMode (dev) re-runs
+    // this effect straight after the init branch above, while `theme` and
+    // `fullscreen` here are still the store defaults. Writing those to the
+    // body flipped it to fullscreen=false for a moment and started the
+    // fullscreen border transition on every reload.
+    const current = useStore.getState();
+    applyBodyState(current.theme, current.fullscreen, slug);
   }, [
     initializeUiState,
     slug,

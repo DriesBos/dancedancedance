@@ -3,7 +3,6 @@ import IconExternal from '@/components/Icons/IconExternal';
 import Newsletter from '@/components/Newsletter/Newsletter';
 import IconArrowLongUp from '@/components/Icons/IconArrowLongUp';
 import ScrollToTopLink from './ScrollToTopLink';
-import GrainyGradient from '@/components/GrainyGradient/GrainyGradient';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
 import FooterNav from './FooterNav';
@@ -12,7 +11,6 @@ import styles from './BlokFooter.module.sass';
 const BlokFooter = () => {
   return (
     <div className={`blok blok-Footer blok-Animate ${styles.blokFooter}`}>
-      <GrainyGradient variant="blok" />
       <BlokSidePanels />
       <Row>
         <div className={styles.footerColumnLeft}>

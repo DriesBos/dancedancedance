@@ -1,0 +1,69 @@
+// ColorBurst Type inside a tool blok. The stage keeps its own colours; the
+// panel follows the site theme.
+.tool
+  position: relative
+  display: flex
+  flex: 1
+  min-width: 0
+
+// The message sits in the middle of the stage, at most `width` em wide;
+// big type (fit) is measured on one line per line. touch-action: none so a
+// finger drag bursts instead of scrolling.
+.stage
+  display: flex
+  flex: 1
+  flex-direction: column
+  justify-content: center
+  align-items: center
+  min-width: 0
+  min-height: 0
+  padding: var(--blok-padding) var(--spacing-side)
+  overflow: hidden
+  touch-action: none
+  user-select: none
+  &[data-align='center']
+    text-align: center
+  &[data-align='justify']
+    text-align: justify
+    text-align-last: left
+
+// The body's Söhne, not the global span rule, so both weights work.
+.text,
+.text span
+  font-family: inherit
+  font-size: inherit
+  font-weight: inherit
+  line-height: inherit
+  letter-spacing: inherit
+  color: inherit
+
+.text
+  flex: none
+  width: 100%
+  white-space: pre-wrap
+  overflow-wrap: break-word
+  [data-sizing='fit'] > &
+    width: max-content
+    max-width: none
+    white-space: pre
+
+// Message field in the panel, boxed like the panel's other inputs.
+.message
+  display: block
+  width: 100%
+  min-height: 6rem
+  max-height: 20rem
+  padding: .5rem
+  border: 1px solid color-mix(in srgb, var(--theme-type) 30%, transparent)
+  border-radius: 4px
+  background: transparent
+  color: inherit
+  font: inherit
+  line-height: 1.35
+  resize: vertical
+  outline: none
+  &::placeholder
+    color: inherit
+    opacity: var(--theme-muted-opacity)
+  &:focus-visible
+    border-color: currentColor
