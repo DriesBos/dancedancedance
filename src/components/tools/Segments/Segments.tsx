@@ -273,8 +273,19 @@ function SegmentsTool() {
   const patch = (next: Partial<SegmentsSettings>) => setSettings((current) => ({ ...current, ...next }));
 
   // Choosing a preset copies its colours in; any edit after that makes the palette custom.
-  const choosePalette = (paletteName: PaletteName) =>
-    patch({ paletteName, palette: [...PALETTES[paletteName].colors], paletteOff: [], fill: settings.fill || 0.15 });
+  // B&W also sets an opaque background and its own line colour.
+  const choosePalette = (paletteName: PaletteName) => {
+    const preset = PALETTES[paletteName];
+    patch({
+      paletteName,
+      palette: [...preset.colors],
+      paletteOff: [],
+      fill: settings.fill || 0.15,
+      ...('background' in preset
+        ? { background: preset.background, transparent: false, line: preset.line, lineTheme: false, lines: true }
+        : {}),
+    });
+  };
   const editPalette = (palette: string[]) =>
     patch({ palette, paletteName: 'custom', paletteOff: settings.paletteOff.filter((i) => i < palette.length) });
   // A new swatch comes from the preset the palette started from, else the last colour turned in hue.
@@ -282,7 +293,13 @@ function SegmentsTool() {
     const { palette } = settings;
     const preset = PALETTE_NAMES.find((key) => (PALETTES[key].colors as readonly string[]).includes(palette[0] ?? ''));
     const source: readonly string[] = preset ? PALETTES[preset].colors : [];
-    const next = source.find((color) => !palette.includes(color)) ?? turnHue(palette[palette.length - 1] ?? '#2f4bff', 137);
+    const last = palette[palette.length - 1] ?? '#2f4bff';
+    // Turning a grey's hue gives the same grey, so black and white add each other.
+    const greys = ['#000000', '#ffffff'].filter((color) => !palette.includes(color));
+    const next =
+      source.find((color) => !palette.includes(color)) ??
+      (turnHue(last, 137) === last.toLowerCase() ? greys[0] : undefined) ??
+      turnHue(last, 137);
     editPalette([...palette, next]);
   };
 
@@ -381,13 +398,8 @@ function SegmentsTool() {
         onRandomise={() => {
           // A new drawing in a new colour scheme.
           const paletteName = randomPick(PALETTE_NAMES.filter((key) => key !== settings.paletteName));
-          patch({
-            seed: newSeed(settings.seed),
-            paletteName,
-            palette: [...PALETTES[paletteName].colors],
-            paletteOff: [],
-            fill: settings.fill || 0.15,
-          });
+          choosePalette(paletteName);
+          patch({ seed: newSeed(settings.seed) });
         }}
       >
         <Section title="Cuts" hint={HINTS.pattern}>

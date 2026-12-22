@@ -52,13 +52,12 @@ export type ColorKey = 'background' | 'line';
 
 /** Palette presets for the fills. */
 export const PALETTES = {
-  primaries: { label: 'Primaries', colors: ['#d62d20', '#f7c600', '#1d4fa0'] },
+  // The plain one first: black squares on white. It also sets the background and lines.
+  bw: { label: 'B&W', colors: ['#000000'], background: '#ffffff', line: '#000000' },
   bauhaus: { label: 'Bauhaus', colors: ['#e1462c', '#f2b632', '#2a5caa', '#1a1a1a', '#e8e2d0'] },
-  // Japanese greys (nezumi) with one indigo, after Nuevo.Tokyo's "Japanese colours for UI".
-  nezumi: { label: 'Nezumi', colors: ['#4d80e6', '#47585c', '#80989b', '#c8d5bb', '#d4dcda', '#e5e4e6'] },
   // Soft blocks with bright accents, sampled from a poster of overlapping rectangles.
   atelier: { label: 'Atelier', colors: ['#a8adca', '#e97590', '#dbbf38', '#c5d4b3', '#fc870b', '#2172aa'] },
-} as const satisfies Record<string, { label: string; colors: readonly string[] }>;
+} as const satisfies Record<string, { label: string; colors: readonly string[]; background?: string; line?: string }>;
 export type PaletteName = keyof typeof PALETTES;
 export type PaletteChoice = PaletteName | 'custom';
 export const MAX_COLORS = 6;
@@ -79,9 +78,9 @@ export const SEGMENTS_DEFAULTS: SegmentsSettings = {
   line: '#000000',
   lines: true,
   lineTheme: true,
-  palette: [...PALETTES.primaries.colors],
+  palette: [...PALETTES.bw.colors],
   paletteOff: [],
-  paletteName: 'primaries',
+  paletteName: 'bw',
   seed: 1,
 };
 
