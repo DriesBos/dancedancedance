@@ -157,7 +157,8 @@ export function radiantEngine(canvas: HTMLCanvasElement): RadiantEngine | null {
         ctx.lineWidth = Math.max(1, s.thickness * g.unit);
         ctx.stroke();
       } else {
-        ctx.fillStyle = s.discColor;
+        // A solid disc is the background colour: the rays stop around it.
+        ctx.fillStyle = s.background;
         ctx.fill();
       }
     }
@@ -183,7 +184,7 @@ export function radiantEngine(canvas: HTMLCanvasElement): RadiantEngine | null {
       parts.push(
         s.ring
           ? `<circle cx="${r(g.cx)}" cy="${r(g.cy)}" r="${r(g.discR)}" fill="none" stroke="${s.rayColor}" stroke-width="${r(Math.max(1, s.thickness * g.unit))}"/>`
-          : `<circle cx="${r(g.cx)}" cy="${r(g.cy)}" r="${r(g.discR)}" fill="${s.discColor}"/>`,
+          : `<circle cx="${r(g.cx)}" cy="${r(g.cy)}" r="${r(g.discR)}" fill="${s.background}"/>`,
       );
     }
     parts.push('</svg>');

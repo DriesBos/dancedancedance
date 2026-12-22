@@ -10,6 +10,7 @@ import {
   transformStoryblokImageUrl,
   warmStoryblokImage,
 } from '@/lib/storyblok-image';
+import { muxSmallMp4Url } from '@/lib/mux';
 import type { ProjectData } from '@/lib/fetch-projects';
 import styles from './ThumbnailWrapper.module.sass';
 
@@ -273,7 +274,7 @@ export default function ThumbnailWrapper({
         alt: project.thumbnail?.alt || project.title || '',
         aspectRatio: thumbnail.aspectRatio,
         video: project.thumbnail_video
-          ? `https://stream.mux.com/${project.thumbnail_video}/highest.mp4`
+          ? muxSmallMp4Url(project.thumbnail_video)
           : undefined,
         slides: project.thumbnail_slides?.map((slide) => slide.filename),
       });

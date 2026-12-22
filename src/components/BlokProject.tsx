@@ -9,6 +9,7 @@ import NewMarker from './NewMarker';
 import IconLinkOutside from './Icons/IconLinkOutside';
 import BlokSidePanels from './BlokSidePanels/BlokSidePanels';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
+import { muxSmallMp4Url } from '@/lib/mux';
 import BlurImage from '@/components/BlurImage';
 import type { ProjectData } from '@/lib/fetch-projects';
 import { toolPath } from '@/lib/tools';
@@ -78,7 +79,7 @@ const ThumbnailVideo = ({ playbackId }: { playbackId: string }) => {
         return;
       }
       if (visible) {
-        setSrc(`https://stream.mux.com/${playbackId}/highest.mp4`);
+        setSrc(muxSmallMp4Url(playbackId));
         video.play().catch(() => {});
       } else {
         video.pause();

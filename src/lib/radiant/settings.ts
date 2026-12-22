@@ -17,7 +17,6 @@ export type Palette = {
   /** #rrggbb */
   background: string;
   rays: string;
-  disc: string;
 };
 
 /**
@@ -25,11 +24,11 @@ export type Palette = {
  * Radiant is the old RADIANT site theme (red-orange on a blue-grey).
  */
 export const SCHEMES: Record<SchemeName, Palette> = {
-  gold: { background: '#151413', rays: '#cfad6a', disc: '#0b0b0a' },
-  silver: { background: '#0f1114', rays: '#d7dbe0', disc: '#060708' },
-  radiant: { background: '#d9d8df', rays: '#fa5942', disc: '#fa5942' },
-  ember: { background: '#1b0805', rays: '#ff6a2c', disc: '#050100' },
-  ink: { background: '#f3f0e9', rays: '#161616', disc: '#161616' },
+  gold: { background: '#151413', rays: '#cfad6a' },
+  silver: { background: '#0f1114', rays: '#d7dbe0' },
+  radiant: { background: '#d9d8df', rays: '#fa5942' },
+  ember: { background: '#1b0805', rays: '#ff6a2c' },
+  ink: { background: '#f3f0e9', rays: '#161616' },
 };
 
 export const SCHEME_LABELS: Record<SchemeName, string> = {
@@ -87,8 +86,8 @@ export type RadiantSettings = {
   spin: number;
   scheme: SchemeChoice;
   background: string;
+  /** The solid disc is always the background colour. */
   rayColor: string;
-  discColor: string;
   /** Picks another set of ray lengths and widths. */
   seed: number;
 };
@@ -96,7 +95,7 @@ export type RadiantSettings = {
 export type NumberKey = {
   [K in keyof RadiantSettings]: RadiantSettings[K] extends number ? K : never;
 }[keyof RadiantSettings];
-export type ColorKey = 'background' | 'rayColor' | 'discColor';
+export type ColorKey = 'background' | 'rayColor';
 
 /** Gold foil on black: a centred sun, dense fine rays ending in a circle. */
 export const RADIANT_DEFAULTS: RadiantSettings = {
@@ -127,7 +126,6 @@ export const RADIANT_DEFAULTS: RadiantSettings = {
   scheme: 'gold',
   background: SCHEMES.gold.background,
   rayColor: SCHEMES.gold.rays,
-  discColor: SCHEMES.gold.disc,
   seed: 695,
 };
 
@@ -162,13 +160,12 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const ENDS: readonly EndShape[] = ['frame', 'circle'];
 const DISC_STYLES: readonly DiscStyle[] = ['solid', 'ring'];
 const SCHEME_CHOICES: readonly SchemeChoice[] = [...SCHEME_NAMES, 'custom'];
-const COLOR_KEYS: readonly ColorKey[] = ['background', 'rayColor', 'discColor'];
+const COLOR_KEYS: readonly ColorKey[] = ['background', 'rayColor'];
 
 /** The settings that make up a scheme's colours. */
 export const schemeColors = (scheme: SchemeName) => ({
   background: SCHEMES[scheme].background,
   rayColor: SCHEMES[scheme].rays,
-  discColor: SCHEMES[scheme].disc,
 });
 
 /** Settings from a file or storage: known keys only, numbers clamped, the rest from the defaults. */

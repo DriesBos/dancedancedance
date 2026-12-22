@@ -60,7 +60,6 @@ const EXPORT_SIZES: { key: ExportSize; label: string }[] = [
 const COLORS: { key: ColorKey; label: string; hint: string }[] = [
   { key: 'background', label: 'Background', hint: HINTS.background },
   { key: 'rayColor', label: 'Rays', hint: HINTS.rayColor },
-  { key: 'discColor', label: 'Disc', hint: HINTS.discColor },
 ];
 
 const COMPOSITION_KEYS = Object.keys(COMPOSITIONS) as Composition[];

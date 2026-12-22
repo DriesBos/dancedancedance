@@ -43,7 +43,7 @@ export const segmentsCopy = {
     background: 'The ground colour. Picking one switches the background on.',
     line: 'Colour of the cuts. Starts as the site theme’s text colour and follows theme switches until you pick one.',
     palette: 'Colours for the filled halves. Each fill takes one at random, picked by the seed.',
-    palettePreset: 'Fill the palette with this set of colours. Raises Fill if it is 0.',
+    palettePreset: 'Fill the palette with this set of colours. Raises Fill if it is 0. B&W also sets a white background and black lines.',
     custom: 'Your own colours. Pick a preset to start over from it.',
     swatch: 'A fill colour. Changing it makes the palette custom.',
     addColor: 'Add a colour to the palette, up to 6.',

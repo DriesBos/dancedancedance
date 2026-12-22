@@ -13,7 +13,7 @@ export type Tool = {
    * video's poster, shown until the video plays.
    */
   image: string;
-  /** Optional looping preview video (an MP4 URL): muted, inline. */
+  /** Optional looping preview video (a Mux playback id): muted, inline. */
   video?: string;
   /**
    * Optional slides, shown with the site's slider block instead of the image.
@@ -33,7 +33,7 @@ export const TOOLS = [
     name: 'Tsunagi Grid',
     description:
       'Grid tool for design, branding and interfaces. Create complex grid forms and play with square and organic styles. Export as file, data or generate an AI prompt.',
-    image: '/tools/tsunagi.png',
+    image: '/tools/tsunagi.webp',
     // The same frames as the project page's slider (Storyblok assets).
     slides: [
       {
@@ -68,12 +68,12 @@ export const TOOLS = [
     name: 'Komorebi Light',
     description:
       'Sunlight through leaves as a living background. Tune the spots, leaves, wind, bloom and colours, then export a PNG, the settings or a snippet that runs it on any site.',
-    // An 8 second seamless loop at the default settings, rendered headlessly
+    // A 10 second seamless loop (4:3) at the default settings, rendered headlessly
     // and hosted on Mux (also the project's hover thumbnail and first video).
-    image: '/tools/komorebi-effect.jpg',
-    video: 'https://stream.mux.com/n01qR01mKOiC3ajOSf1hd4yQ6CIoV9B3MIETDmgHbnxTU/highest.mp4',
+    image: '/tools/komorebi-effect.webp',
+    video: '8LUtVupPEmmN2mBG3XChoTSL4u501Nn8FJ2QRXEp1BLo',
     imageWidth: 1440,
-    imageHeight: 706,
+    imageHeight: 1080,
     imageAlt: 'Komorebi Light: soft spots of sunlight drifting on a pale grey ground.',
   },
   {
@@ -83,8 +83,8 @@ export const TOOLS = [
       'The colour burst typography from this site as a tool. Type a message, size it, tune the colours and how the letters burst, then export the settings or an AI prompt that builds it.',
     // A 10 second loop (4:3) of a cursor passing over the default text,
     // rendered headlessly. Hosted on Mux (also the project's hover thumbnail and first video).
-    image: '/tools/colorburst.png',
-    video: 'https://stream.mux.com/h9xpixFjuW01u4QnidF8dFoygmVTySnmvMD9HOc5029ms/highest.mp4',
+    image: '/tools/colorburst.webp',
+    video: 'h9xpixFjuW01u4QnidF8dFoygmVTySnmvMD9HOc5029ms',
     imageWidth: 1440,
     imageHeight: 1080,
     imageAlt: 'ColorBurst Type: a white paragraph centred on black, with letters around the cursor burst into green, yellow, pink and purple.',
@@ -96,8 +96,8 @@ export const TOOLS = [
       'A flock of birds flying through a sky for each time of day, scattering from your cursor. Tune the flock, the pointer and the sky, then export a PNG, the settings, a snippet or an AI prompt.',
     // A 10 second seamless loop at the default settings (4:3), rendered
     // headlessly with a narrower camera so the birds read larger; the poster is its first frame. Hosted on Mux (also the project's hover thumbnail and first video).
-    image: '/tools/auguries.png',
-    video: 'https://stream.mux.com/YhvGB4kWvjbjpyTwCO9u1LAnUlCc01LexPAnRfnaYQ2U/highest.mp4',
+    image: '/tools/auguries.webp',
+    video: 'YhvGB4kWvjbjpyTwCO9u1LAnUlCc01LexPAnRfnaYQ2U',
     imageWidth: 1440,
     imageHeight: 1080,
     imageAlt: 'Auguries: a flock of black birds flying across a blue morning sky.',
@@ -107,26 +107,27 @@ export const TOOLS = [
     name: 'Radiant',
     description:
       'Sun rays radiating from a centre disc. Set the number of rays, taper them, make the ends uneven or run them to the edge, pick a colour scheme, then export a PNG, an SVG, the settings, a snippet or an AI prompt.',
-    // A 10 second loop (4:3): the rays grow out from the centred sun and
-    // draw back in, rendered headlessly. Hosted on Mux (also the project's hover thumbnail and first video).
-    image: '/tools/radiant.png',
-    video: 'https://stream.mux.com/oWKx02XO02SlKQsPmRn4GQguDdYYxWvqL6Mn9kyb3R02ms/highest.mp4',
+    // A 10 second loop (4:3): the rays stay at full length and turn slowly
+    // around the centred sun (no grow-in), rendered headlessly. Hosted on Mux (also the project's hover thumbnail and first video).
+    image: '/tools/radiant.webp',
+    video: '88W5mGYBTQkvmTad00VTN10200Cbeh8bI8N02979s9Ssbes',
     imageWidth: 1440,
     imageHeight: 1080,
-    imageAlt: 'Radiant: fine gold rays radiating from a dark disc in the centre, on black, inside a border.',
+    imageAlt:
+      'Radiant: hundreds of fine gold rays of uneven length shimmering out from a dark disc in the centre, on black.',
   },
   {
     slug: 'segments',
     name: 'Segments',
     description:
       'A frame cut again and again by straight lines, drawn as it splits. Tune the angle and how evenly the cuts fall, the lines, fills and colours, then export a PNG, the settings, a snippet or an AI prompt.',
-    // A 10 second loop (4:3) of a drawing being cut, with primary colour
-    // fills, rendered headlessly. Hosted on Mux (also the project's hover thumbnail and first video).
-    image: '/tools/segments.png',
-    video: 'https://stream.mux.com/JwkdvVFN5OXL02FDaotJVB027es1sazuKvO77oK5OuFxw/highest.mp4',
+    // A 10 second loop (4:3) of a drawing being cut at an angle, with
+    // black fills, rendered headlessly. Hosted on Mux (also the project's hover thumbnail and first video).
+    image: '/tools/segments.webp',
+    video: 'Tz01ZziaaHPjt5bITOKo6mVkfVRg2pKSc501xQTDt4s9A',
     imageWidth: 1440,
     imageHeight: 1080,
-    imageAlt: 'Segments: a white frame split into rectangles by thin black lines, some filled red, yellow and blue.',
+    imageAlt: 'Segments: a pale grey frame cut at an angle into black blocks of every size.',
   },
 ] as const satisfies readonly Tool[];
 
