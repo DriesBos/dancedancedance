@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { getStoryblokApi } from '@/lib/storyblok';
 import {
@@ -9,6 +9,7 @@ import {
   getStoryblokTagsForSlug,
   normalizeStorySlug,
 } from '@/lib/storyblok-cache';
+import { warmPages } from '@/lib/warm-pages';
 
 type StoryblokWebhookPayload = {
   action?: string;
@@ -156,6 +157,9 @@ export async function POST(request: NextRequest) {
   revalidatePath('/', 'layout');
 
   const flushedCaches = flushStoryblokMemoryCache();
+
+  // Rebuild the expired pages now, after the response, so visitors don't wait.
+  after(() => warmPages(slugs));
 
   return NextResponse.json({
     revalidated: true,
