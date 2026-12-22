@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import Row from '@/components/Row';
+import { muxMp4Url, muxSmallMp4Url } from '@/lib/mux';
 import { toolPath, type Tool } from '@/lib/tools';
 import ColumnSlider from '@/components/storyblok/ColumnSlider';
 import ToolVideo from './ToolVideo';
@@ -48,12 +49,15 @@ export default function ToolBlok({
           <div className="column column-Image" data-caption="true">
             {tool.video ? (
               <ToolVideo
-                src={tool.video}
+                src={muxMp4Url(tool.video)}
+                smallSrc={muxSmallMp4Url(tool.video)}
                 poster={tool.image}
                 width={tool.imageWidth}
                 height={tool.imageHeight}
                 label={tool.imageAlt}
                 className="imageItem"
+                // The first two bloks can be on screen before hydration.
+                eager={index < 2}
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
