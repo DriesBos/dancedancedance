@@ -6,7 +6,8 @@ import {
   LIGHT_ICON_COLORS,
   REPLACEMENTS,
 } from '@/components/ColorBurstTypography/ColorBurstTypography';
-import { LIGHT_THEME } from '@/lib/theme';
+import { isColorBurstTheme, LIGHT_THEME } from '@/lib/theme';
+import { useStore } from '@/store/store';
 import styles from './NewMarker.module.sass';
 
 const LETTERS = Array.from('NEW');
@@ -31,7 +32,9 @@ const randomBurst = (): Burst => {
 // "NEW" footnote marker that keeps running the cursor's type burst: random
 // burst colors, letters swapped for their number forms (E → 3) and the odd
 // outlined letter. Each new burst enters on the left and moves right.
+// Night has no color burst: there it's a plain "NEW" in the muted red.
 const NewMarker = ({ className }: { className?: string }) => {
+  const isBursting = useStore((state) => isColorBurstTheme(state.theme));
   const [bursts, setBursts] = useState<(Burst | undefined)[]>(() =>
     LETTERS.map(() => undefined),
   );
@@ -41,6 +44,8 @@ const NewMarker = ({ className }: { className?: string }) => {
   // Only tick while the marker is on screen and the tab is visible: each
   // step is a React re-render every 180ms.
   useEffect(() => {
+    if (!isBursting) return;
+
     setBursts(LETTERS.map(randomBurst));
 
     let interval: number | null = null;
@@ -75,14 +80,14 @@ const NewMarker = ({ className }: { className?: string }) => {
       document.removeEventListener('visibilitychange', sync);
       if (interval !== null) window.clearInterval(interval);
     };
-  }, []);
+  }, [isBursting]);
 
   return (
     <sup ref={markerRef} className={className}>
       <span className="visuallyHidden">new</span>
       <span aria-hidden="true">
         {LETTERS.map((letter, index) => {
-          const burst = bursts[index];
+          const burst = isBursting ? bursts[index] : undefined;
           const replacement = REPLACEMENTS[letter];
           return (
             <span
