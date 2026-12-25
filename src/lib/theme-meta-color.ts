@@ -6,7 +6,7 @@ import { Theme } from '@/lib/theme';
 // the body background otherwise.
 export const THEME_META_COLORS: Record<Theme, { bg: string; blok: string }> = {
   LIGHT: { bg: '#D6D4CD', blok: '#E8E7E3' },
-  DARK: { bg: '#000000', blok: '#1F1F1F' },
+  DARK: { bg: '#000000', blok: '#1A1A1A' },
   NIGHT: { bg: '#000000', blok: '#000000' },
 };
 
