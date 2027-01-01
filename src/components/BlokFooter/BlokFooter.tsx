@@ -5,6 +5,7 @@ import IconArrowLongUp from '@/components/Icons/IconArrowLongUp';
 import ScrollToTopLink from './ScrollToTopLink';
 import BlokSidePanels from '@/components/BlokSidePanels/BlokSidePanels';
 import ColorBurstText from '@/components/ColorBurstTypography/ColorBurstText';
+import FooterChat from '@/components/FooterChat/FooterChat';
 import FooterNav from './FooterNav';
 import styles from './BlokFooter.module.sass';
 
@@ -39,6 +40,7 @@ const BlokFooter = () => {
                 <IconExternal />
               </div>
             </a>
+            <FooterChat />
             <a
               href="https://www.instagram.com/dries_bos"
               target="_blank"

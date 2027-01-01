@@ -1,0 +1,161 @@
+.trigger
+  appearance: none
+  border: 0
+  background: none
+  margin: 0
+  padding: 0
+  font: inherit
+  color: inherit
+  text-align: left
+  display: block
+
+.dot
+  flex: 0 0 auto
+  width: .45em
+  height: .45em
+  border-radius: 50%
+  background: var(--theme-type-muted)
+  &[data-available='true']
+    background: var(--theme-type-support)
+    animation: chatPulse 2.4s ease-in-out infinite
+
+// Top right of the word, where the links next to it have their external icon.
+.cornerDot, .unread
+  position: absolute
+  left: 100%
+
+.cornerDot
+  top: .33rem
+  margin-left: .05rem
+  width: .35rem
+  height: .35rem
+
+.unread
+  top: .15rem
+  margin-left: .15rem
+  font-size: var(--font-size-caption)
+  line-height: 1
+
+// Floating card, portalled into <body>. Under the custom cursor (9999).
+.panel
+  position: fixed
+  z-index: 9990
+  right: var(--spacing-side)
+  bottom: var(--spacing-side)
+  width: 20rem
+  max-height: min(28rem, calc(100dvh - var(--spacing-side) * 2))
+  display: flex
+  flex-direction: column
+  color: var(--theme-type)
+  background: var(--theme-blok)
+  border: var(--border-width) solid currentColor
+  animation: chatEnter var(--transition-button)
+  @media (max-width: 450px)
+    left: .5rem
+    right: .5rem
+    width: auto
+    bottom: calc(max(.5rem, env(safe-area-inset-bottom, 0px)) + var(--chat-keyboard, 0px))
+    max-height: min(28rem, calc(100dvh - var(--safe-top) - var(--chat-keyboard, 0px) - 1rem))
+
+.head
+  display: flex
+  align-items: center
+  justify-content: space-between
+  padding-left: 1rem
+  border-bottom: var(--border-width) solid currentColor
+
+.status
+  position: relative
+
+// Also carries the global .icon class: same size as the header's close icon.
+.close
+  appearance: none
+  border: 0
+  background: none
+  color: inherit
+  padding: .75rem 1rem
+
+.log
+  flex: 1 1 auto
+  min-height: 6rem
+  overflow-y: auto
+  overscroll-behavior: contain
+  touch-action: pan-y
+  display: flex
+  flex-direction: column
+  gap: .75rem
+  padding: 1rem
+
+.message
+  max-width: 85%
+  white-space: pre-wrap
+  overflow-wrap: anywhere
+  line-height: 1.32
+  &[data-from='visitor']
+    align-self: flex-end
+    padding: .4rem .75rem .5rem
+    border-radius: .75rem
+    background: var(--theme-type)
+    color: var(--theme-blok)
+
+.form
+  display: flex
+  flex-direction: column
+  gap: .6rem
+  padding: .75rem 1rem 1rem
+
+.compose
+  display: flex
+  align-items: flex-end
+  gap: 1rem
+
+.field
+  appearance: none
+  flex: 1 1 auto
+  min-width: 0
+  width: 100%
+  margin: 0
+  padding: 0 0 2px
+  border: 0
+  border-bottom: var(--border-hyperlink) solid currentColor
+  border-radius: 0
+  outline: none
+  background: none
+  color: inherit
+  font: inherit
+  line-height: 1.32
+  resize: none
+  field-sizing: content
+  max-height: 6rem
+  // The line is the focus indicator, as in the newsletter field.
+  &:focus-visible
+    outline: none
+  &::placeholder
+    color: var(--theme-type-muted)
+    opacity: 1
+
+.trap
+  display: none
+
+.send
+  appearance: none
+  border: 0
+  background: none
+  padding: 0 0 2px
+  color: inherit
+  line-height: 1.32
+  &:disabled
+    color: var(--theme-type-muted)
+
+.error
+  font-size: var(--font-size-caption)
+  line-height: 1.32
+
+@keyframes chatPulse
+  50%
+    opacity: .35
+
+@keyframes chatEnter
+  from
+    opacity: 0
+    transform: translateY(.5rem)
