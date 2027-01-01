@@ -18,6 +18,7 @@ export default function FooterChat() {
   const { status, messages, unread, markSeen, send } = useFooterChat(isOpen);
   const isEnabled = status?.enabled ?? false;
   const isAvailable = status?.available ?? false;
+  const label = isAvailable ? 'Chat available' : 'Chat offline';
 
   const close = useCallback(() => {
     markSeen();
@@ -56,13 +57,14 @@ export default function FooterChat() {
         data-cursor-message={
           isAvailable ? 'Press [/] to chat' : 'Press [/] to leave a message'
         }
-        aria-label={`Chat${unread ? `, ${unread} new` : ''}. Dries is ${
-          isAvailable ? 'available' : 'away'
-        }`}
+        aria-label={unread ? `${label}, ${unread} new` : label}
+        data-available={isAvailable}
         aria-expanded={isOpen}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
       >
-        <ColorBurstText>Chat</ColorBurstText>
+        {/* Keyed: the burst effect rewrites this text in the DOM, so a new label
+            needs a new element. */}
+        <ColorBurstText key={label}>{label}</ColorBurstText>
         {/* Same spot as the external link icon; new replies show as a count. */}
         {unread > 0 ? (
           <span className={styles.unread} aria-hidden="true">
