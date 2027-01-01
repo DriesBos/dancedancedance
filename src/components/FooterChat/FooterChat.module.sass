@@ -9,15 +9,19 @@
   text-align: left
   display: block
 
+.trigger, .status
+  &[data-available='false']
+    color: var(--theme-type-muted)
+
 .dot
   flex: 0 0 auto
   width: .45em
   height: .45em
   border-radius: 50%
   background: var(--theme-type-muted)
+  animation: chatPulse 2.4s ease-in-out infinite
   &[data-available='true']
     background: var(--theme-type-support)
-    animation: chatPulse 2.4s ease-in-out infinite
 
 // Top right of the word, where the links next to it have their external icon.
 .cornerDot, .unread
@@ -31,6 +35,7 @@
   height: .35rem
 
 .unread
+  color: var(--theme-type)
   top: .15rem
   margin-left: .15rem
   font-size: var(--font-size-caption)

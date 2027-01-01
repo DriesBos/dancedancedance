@@ -119,8 +119,8 @@ export default function ChatPanel({
   return (
     <div ref={panelRef} role="dialog" aria-label="Chat with Dries" className={styles.panel}>
       <div className={styles.head}>
-        <p className={styles.status}>
-          {isAvailable ? 'Available' : 'Away'}
+        <p className={styles.status} data-available={isAvailable}>
+          {isAvailable ? 'Chat available' : 'Chat offline'}
           <span
             className={`${styles.dot} ${styles.cornerDot}`}
             data-available={isAvailable}

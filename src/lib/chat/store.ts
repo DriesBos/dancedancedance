@@ -27,11 +27,29 @@ const memoryStorage: ChatStorage = {
   list: async (prefix) => [...memory.keys()].filter((key) => key.startsWith(prefix)).sort(),
 };
 
+// Next.js copies every fetch response so it can share it within a request. The
+// Blobs client waits for an unread response to be discarded (a key that doesn't
+// exist), and that never finishes while the copy is open: the request hangs. So
+// read each response in full first. The signal also limits a slow call.
+const blobFetch: typeof fetch = async (input, init) => {
+  const response = await fetch(input, {
+    ...init,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(5000),
+  });
+  const body = await response.arrayBuffer();
+  return new Response(body.byteLength > 0 ? body : null, {
+    status: response.status,
+    headers: response.headers,
+  });
+};
+
 // Previews and production keep separate conversations.
 const blobStorage = (): ChatStorage => {
   const store = getStore({
     name: process.env.NEXT_PUBLIC_SITE_PREVIEW === '1' ? 'chat-preview' : 'chat',
     consistency: 'strong',
+    fetch: blobFetch,
   });
 
   return {
