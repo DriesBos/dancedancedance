@@ -13,26 +13,20 @@
   &[data-available='false']
     color: var(--theme-type-muted)
 
-.dot
-  flex: 0 0 auto
-  width: .45em
-  height: .45em
-  border-radius: 50%
-  background: var(--theme-type-muted)
-  animation: chatPulse 2.4s ease-in-out infinite
-  &[data-available='true']
-    background: var(--theme-type-support)
-
-// Top right of the word, where the links next to it have their external icon.
-.cornerDot, .unread
+// Top right of the text, where the links next to it have their external icon.
+.dot, .unread
   position: absolute
   left: 100%
 
-.cornerDot
+// Only shown while available.
+.dot
   top: .33rem
   margin-left: .05rem
   width: .35rem
   height: .35rem
+  border-radius: 50%
+  background: var(--theme-type-support)
+  animation: chatPulse 2.4s ease-in-out infinite
 
 .unread
   color: var(--theme-type)

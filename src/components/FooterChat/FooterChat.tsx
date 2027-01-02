@@ -71,11 +71,7 @@ export default function FooterChat() {
             {unread}
           </span>
         ) : (
-          <span
-            className={`${styles.dot} ${styles.cornerDot}`}
-            data-available={isAvailable}
-            aria-hidden="true"
-          />
+          isAvailable && <span className={styles.dot} aria-hidden="true" />
         )}
       </button>
       {isOpen &&

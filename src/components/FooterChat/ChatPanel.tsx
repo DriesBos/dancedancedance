@@ -121,11 +121,7 @@ export default function ChatPanel({
       <div className={styles.head}>
         <p className={styles.status} data-available={isAvailable}>
           {isAvailable ? 'Chat available' : 'Chat offline'}
-          <span
-            className={`${styles.dot} ${styles.cornerDot}`}
-            data-available={isAvailable}
-            aria-hidden="true"
-          />
+          {isAvailable && <span className={styles.dot} aria-hidden="true" />}
         </p>
         <button
           type="button"
